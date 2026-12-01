@@ -3,455 +3,165 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MOHIT // Battle Arena — Game Dev · Full-Stack · AI</title>
-<meta name="description" content="Mohit — Game Developer, Full-Stack Engineer and AI Builder. Unity, Unreal, React, Next.js, Three.js and AI. Enter the arena.">
+<title>MOHIT // Pixel Battle — Game Dev · Full-Stack · AI</title>
+<meta name="description" content="Mohit — Game Developer, Full-Stack Engineer and AI Builder. Unity, Unreal, React, Next.js, Three.js and AI.">
 <meta name="theme-color" content="#9EE1FF">
-<meta property="og:title" content="MOHIT // Battle Arena">
+<meta property="og:title" content="MOHIT // Pixel Battle">
 <meta property="og:description" content="Game Developer · Full-Stack Engineer · AI Builder">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23FF3B3B' stroke='%231B1530' stroke-width='6'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial' font-weight='900' font-size='34' text-anchor='middle' fill='%23fff'%3EM%3C/text%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
+<a class="skip" href="#s7">Skip to contact</a>
 
-<!-- 3D battle arena (WebGL) + light sky fallback -->
-<div class="sky-fallback" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 <canvas id="arena" aria-hidden="true"></canvas>
 
-<!-- HUD -->
 <header class="hud">
-  <a class="logo" href="#start" aria-label="Mohit — back to start"><span class="avatar">M</span><b>MOHIT</b></a>
+  <a class="logo" href="#s0" aria-label="Back to start"><span class="avatar">M</span><b>MOHIT</b></a>
   <div class="xp" aria-hidden="true">
-    <span class="lv" id="lv">LV 1</span>
+    <span class="lv" id="lv">1/8</span>
     <div class="xp-track"><div class="xp-fill" id="xp"></div></div>
-    <span class="xp-label" id="xp-label">0 XP</span>
   </div>
-  <nav aria-label="Sections">
-    <ul class="tabs">
-      <li><a class="tab" href="#player">Player</a></li>
-      <li><a class="tab" href="#arsenal">Arsenal</a></li>
-      <li><a class="tab" href="#missions">Missions</a></li>
-      <li><a class="tab" href="#ultimates">AI Lab</a></li>
-      <li><a class="tab" href="#quests">Quest Log</a></li>
-      <li><a class="tab" href="#coop">Co-op</a></li>
-    </ul>
-  </nav>
-  <button class="pause" id="pause" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><span></span><span></span></button>
+  <a class="hud-cta" href="#s7">Hire me</a>
 </header>
 
-<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Pause menu">
-  <div class="menu-card">
-    <h2>PAUSED</h2>
-    <p>SELECT A STAGE</p>
-    <a href="#start">Start</a>
-    <a href="#player">Player Profile</a>
-    <a href="#arsenal">Arsenal · Skills</a>
-    <a href="#missions">Missions · Projects</a>
-    <a href="#ultimates">AI Lab</a>
-    <a href="#quests">Quest Log</a>
-    <a href="#side">Side Quests</a>
-    <a href="#coop">Co-op · Contact</a>
-    <button type="button" id="resume">Resume ▶</button>
-  </div>
-</div>
+<nav class="dots" aria-label="Stages">
+  <a href="#s0" data-label="Start" aria-label="Start"></a>
+  <a href="#s1" data-label="Game Dev" aria-label="Game dev"></a>
+  <a href="#s2" data-label="Full-Stack" aria-label="Full-stack"></a>
+  <a href="#s3" data-label="AI" aria-label="AI"></a>
+  <a href="#s4" data-label="Work" aria-label="Work"></a>
+  <a href="#s5" data-label="Process" aria-label="Process"></a>
+  <a href="#s6" data-label="Loot" aria-label="Achievements"></a>
+  <a href="#s7" data-label="Contact" aria-label="Contact"></a>
+</nav>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<main id="main">
-
-<!-- ================= STAGE 0 · HERO ================= -->
-<section class="stage hero" id="start" data-stage="0" data-name="START">
-  <div class="announcer" aria-hidden="true"><span>ROUND 1</span><span>FIGHT!</span></div>
-  <h1 class="hero-name">MOHIT</h1>
-  <p class="hero-class roles">
-    <span style="--c:var(--red)">Game Developer</span><span style="--c:var(--blue)">Full-Stack Engineer</span><span style="--c:var(--purple)">AI Builder</span>
-  </p>
-
-  <div class="hero-grid">
-    <div class="hero-intro">
-      <p class="stage-sub" style="font-size:1.12rem">
-        I build <strong>games, web apps and AI-powered tools</strong> that people actually want to play with —
-        Unity &amp; Unreal on the battlefield, React &amp; Next.js on the web, and AI in every loadout.
-      </p>
-      <div class="hero-cta">
-        <a class="btn red" href="#missions">▶ <span class="press">Press Start</span></a>
-        <a class="btn ghost" href="#coop">🤝 Join My Party</a>
+<main>
+  <!-- 0 · voxels form MOHIT -->
+  <section class="scene mid" id="s0">
+    <p class="tag">Player 1 · Ready</p>
+    <h1 class="name">MOHIT</h1>
+    <div class="foot">
+      <p class="roles"><span>Game Dev</span><i>×</i><span>Full-Stack</span><i>×</i><span>AI Builder</span></p>
+      <div class="cta">
+        <a class="btn red" href="#s1">▶ Press Start</a>
+        <a class="btn" href="#s7">🤝 Hire Me</a>
       </div>
-      <div class="scroll-hint"><i></i> SCROLL TO ENTER THE ARENA</div>
     </div>
+    <div class="hint" aria-hidden="true"><i></i>Scroll</div>
+  </section>
 
-    <aside class="player rv" aria-label="Player card">
-      <div class="player-top">
-        <div class="player-portrait" aria-hidden="true">🎮</div>
-        <div>
-          <h2>MOHIT</h2>
-          <p>Class: Creative Technologist</p>
-          <p style="color:#0E9F55">● Online · Open to quests</p>
+  <!-- 1 · sword -->
+  <section class="scene txt-left" id="s1">
+    <div class="copy">
+      <p class="tag">Stage 01 · Main weapon</p>
+      <h2 class="big" data-split>GAME<br>DEV</h2>
+      <p class="line">Unity 6 · Unreal 5 · C# · C++</p>
+      <ul class="pills"><li>🎮 10+ games</li><li>🔫 Shooters</li><li>🥊 Brawlers</li><li>🌆 Open worlds</li></ul>
+    </div>
+  </section>
+
+  <!-- 2 · </> -->
+  <section class="scene txt-right" id="s2">
+    <div class="copy">
+      <p class="tag">Stage 02 · Daily driver</p>
+      <h2 class="big" data-split>FULL<br>STACK</h2>
+      <p class="line">React · Next.js · Node · Laravel</p>
+      <ul class="pills"><li>⚡ Three.js</li><li>🧊 WebGL</li><li>🗄️ PostgreSQL</li><li>🔌 WebSockets</li></ul>
+    </div>
+  </section>
+
+  <!-- 3 · robot -->
+  <section class="scene txt-left" id="s3">
+    <div class="copy">
+      <p class="tag">Stage 03 · Ultimate</p>
+      <h2 class="big" data-split>AI<br>BUILDER</h2>
+      <p class="line">LLM agents · Computer vision · PyTorch</p>
+      <ul class="pills"><li>🧠 87% BERT</li><li>👁️ 18 ms YOLO</li><li>🤖 2.4× RL agents</li></ul>
+    </div>
+  </section>
+
+  <!-- 4 · controller + project marquee -->
+  <section class="scene mid work" id="s4">
+    <p class="tag">Stage 04 · Missions</p>
+    <div class="foot wide">
+      <h2 class="big" data-split>MY WORK</h2>
+      <div class="marquee" aria-label="Projects">
+        <div class="track">
+          <a href="https://github.com/MohitOrange/gta-neon-coast" target="_blank" rel="noopener">🌴 GTA Neon Coast</a>
+          <a href="https://github.com/MohitOrange/neon-brawl" target="_blank" rel="noopener">🥊 Neon Brawl</a>
+          <a href="https://github.com/MohitOrange/finger-ninja" target="_blank" rel="noopener">🥷 Finger Ninja</a>
+          <a href="https://github.com/MohitOrange/unity-game-development-ai-skill" target="_blank" rel="noopener">🤖 Unity AI Skill</a>
+          <a href="https://github.com/MohitOrange/hand-verse" target="_blank" rel="noopener">✋ Hand-Verse</a>
+          <a href="https://github.com/MohitOrange/2dshooting" target="_blank" rel="noopener">🔫 2D Shooting</a>
+          <a href="https://github.com/MohitOrange/ASCII-Vision-" target="_blank" rel="noopener">👾 ASCII Vision</a>
+          <a href="https://github.com/MohitOrange/magic-mushrooms" target="_blank" rel="noopener">🍄 Magic Mushrooms</a>
+          <a href="https://github.com/MohitOrange/gta-clone-unity" target="_blank" rel="noopener">🚗 Open World</a>
+          <a href="https://github.com/MohitOrange/Tamil-New-Year-Game" target="_blank" rel="noopener">🎉 Tamil New Year</a>
         </div>
-        <span class="p1">P1</span>
       </div>
-      <div class="stat"><span>GAME</span><div class="stat-bar"><b style="--v:95;--c:var(--red)"></b></div><em>95</em></div>
-      <div class="stat"><span>WEB</span><div class="stat-bar"><b style="--v:90;--c:var(--blue)"></b></div><em>90</em></div>
-      <div class="stat"><span>AI</span><div class="stat-bar"><b style="--v:88;--c:var(--purple)"></b></div><em>88</em></div>
-      <div class="stat"><span>BACK</span><div class="stat-bar"><b style="--v:84;--c:var(--orange)"></b></div><em>84</em></div>
-      <div class="stat"><span>ART</span><div class="stat-bar"><b style="--v:82;--c:var(--pink)"></b></div><em>82</em></div>
-      <div class="stat"><span>MATH</span><div class="stat-bar"><b style="--v:85;--c:var(--green)"></b></div><em>85</em></div>
-    </aside>
-  </div>
-
-  <div class="record">
-    <div class="rec rv d1"><strong data-count="30">30+</strong><span>Projects Built</span></div>
-    <div class="rec rv d2"><strong data-count="10">10+</strong><span>Games Built</span></div>
-    <div class="rec rv d3"><strong data-count="8">8+</strong><span>Hackathons Fought</span></div>
-    <div class="rec rv d4"><strong data-count="5">5+</strong><span>AI Models Trained</span></div>
-  </div>
-</section>
-
-<!-- ================= STAGE 1 · PLAYER PROFILE ================= -->
-<section class="stage" id="player" data-stage="1" data-name="PLAYER PROFILE">
-  <div class="stage-head rv">
-    <span class="stage-no"><i>01</i> Player Profile · About</span>
-    <h2 class="stage-title">CHOOSE YOUR DEV</h2>
-    <p class="stage-sub">One player. Three classes. Built for boss fights.</p>
-  </div>
-  <div class="profile">
-    <div class="bio rv">
-      <p>I'm <strong>Mohit</strong> — a <strong>Game Developer and Full-Stack Software Developer</strong> who turns ideas into worlds people can explore, play and use.</p>
-      <p>On the battlefield I build in <strong>Unity and Unreal Engine</strong>: gameplay systems, shooters, brawlers, open-world prototypes and fast-paced arcade games. On the web I ship apps and interactive 3D experiences with <strong>React, Next.js, Three.js</strong> and full-stack backends.</p>
-      <p>Over the last few months I've levelled up hard — more games shipped, deeper into <strong>AI-assisted development</strong>, computer vision, and building AI skills and agents that help make games faster.</p>
-      <p>Off-screen, I'm fascinated by <strong>cinema</strong> — storytelling through visuals, sound and emotion. Films shape how I design experiences: technology blended with narrative so every project feels alive.</p>
+      <div class="marquee rev" aria-hidden="true">
+        <div class="track">
+          <span>🗡️ Void Protocol</span><span>🌀 Echo Realms</span><span>🛰️ Nexus Platform</span><span>🧬 Persona Matrix</span>
+          <span>👁️ Vision Core</span><span>⛓️ Quantum Chain</span><span>🧱 Architect CMS</span><span>🏔️ Fractal Dynamics</span>
+        </div>
+      </div>
+      <a class="btn" href="https://github.com/MohitOrange?tab=repositories" target="_blank" rel="noopener">⌥ All Repos ↗</a>
     </div>
-    <div class="traits">
-      <div class="trait rv d1"><div class="ico">⚔️</div><div><h3>Game Dev Main</h3><p>Unity &amp; Unreal · gameplay, combat, physics</p></div></div>
-      <div class="trait rv d2"><div class="ico">🌐</div><div><h3>Full-Stack Support</h3><p>React · Next.js · Node · Laravel</p></div></div>
-      <div class="trait rv d3"><div class="ico">🧠</div><div><h3>AI Mage</h3><p>ML · computer vision · LLM agents</p></div></div>
-      <div class="trait rv d4"><div class="ico">🎬</div><div><h3>Cinematic Eye</h3><p>Story-first design, inspired by film</p></div></div>
+  </section>
+
+  <!-- 5 · rocket -->
+  <section class="scene txt-left" id="s5">
+    <div class="copy">
+      <p class="tag">Stage 05 · Battle plan</p>
+      <h2 class="big" data-split>HOW I<br>BUILD</h2>
+      <ol class="steps">
+        <li><b>01</b><span>💡</span>Idea</li>
+        <li><b>02</b><span>🎨</span>Design</li>
+        <li><b>03</b><span>⚔️</span>Build</li>
+        <li><b>04</b><span>🚀</span>Ship</li>
+      </ol>
     </div>
-  </div>
-</section>
-<!-- ================= STAGE 2 · ARSENAL (skills) ================= -->
-<section class="stage" id="arsenal" data-stage="2" data-name="ARSENAL">
-  <div class="stage-head rv">
-    <span class="stage-no"><i>02</i> Arsenal · Skills &amp; Tech Stack</span>
-    <h2 class="stage-title">LOADOUT UPGRADED</h2>
-    <p class="stage-sub">My kit, freshly upgraded. Items tagged <span class="chip new" style="background:var(--white)">new</span> are what I've added or levelled up in the last few months.</p>
-  </div>
-  <div class="legend rv">
-    <span class="chip" style="--r:var(--legend)">Legendary · main weapon</span>
-    <span class="chip" style="--r:var(--epic)">Epic · daily driver</span>
-    <span class="chip" style="--r:var(--rare)">Rare · support gear</span>
-  </div>
+  </section>
 
-  <div class="arsenal">
-    <article class="weapon legend-tier rv">
-      <div class="weapon-head"><div class="ico">⚔️</div><div><small>Legendary · Primary</small><h3>Game Engines</h3></div></div>
-      <div class="weapon-body">
-        <div class="stat"><span>Unity 6 · C#</span><div class="stat-bar"><b style="--v:95;--c:var(--legend)"></b></div><em>95</em></div>
-        <div class="stat"><span>Unreal 5 · C++/BP</span><div class="stat-bar"><b style="--v:84;--c:var(--legend)"></b></div><em>84</em></div>
-        <div class="stat"><span>Gameplay &amp; combat</span><div class="stat-bar"><b style="--v:92;--c:var(--legend)"></b></div><em>92</em></div>
-        <div class="loadout"><span class="chip">URP</span><span class="chip">Shader Graph</span><span class="chip">Cinemachine</span><span class="chip new">NavMesh AI</span><span class="chip new">Multiplayer</span><span class="chip">Physics</span><span class="chip new">2D &amp; 3D shooters</span></div>
-      </div>
-    </article>
-
-    <article class="weapon legend-tier rv d1">
-      <div class="weapon-head"><div class="ico">🧠</div><div><small>Legendary · Ultimate</small><h3>AI &amp; Agents</h3></div></div>
-      <div class="weapon-body">
-        <div class="stat"><span class="new">LLM apps &amp; agents</span><div class="stat-bar"><b style="--v:88;--c:var(--legend)"></b></div><em>88</em></div>
-        <div class="stat"><span>Python · PyTorch</span><div class="stat-bar"><b style="--v:84;--c:var(--legend)"></b></div><em>84</em></div>
-        <div class="stat"><span class="new">Computer vision</span><div class="stat-bar"><b style="--v:85;--c:var(--legend)"></b></div><em>85</em></div>
-        <div class="loadout"><span class="chip new">Claude Code</span><span class="chip new">AI skills</span><span class="chip">Prompt eng.</span><span class="chip">OpenCV</span><span class="chip">YOLO</span><span class="chip">TensorFlow</span><span class="chip">ML-Agents</span></div>
-      </div>
-    </article>
-
-    <article class="weapon epic rv d2">
-      <div class="weapon-head"><div class="ico">🌐</div><div><small>Epic · Daily driver</small><h3>Full-Stack Web</h3></div></div>
-      <div class="weapon-body">
-        <div class="stat"><span>React · Next.js</span><div class="stat-bar"><b style="--v:90;--c:var(--epic)"></b></div><em>90</em></div>
-        <div class="stat"><span>JavaScript · TS</span><div class="stat-bar"><b style="--v:88;--c:var(--epic)"></b></div><em>88</em></div>
-        <div class="stat"><span>Node · Laravel</span><div class="stat-bar"><b style="--v:84;--c:var(--epic)"></b></div><em>84</em></div>
-        <div class="loadout"><span class="chip">PostgreSQL</span><span class="chip">MySQL</span><span class="chip">Redis</span><span class="chip">REST</span><span class="chip">WebSockets</span><span class="chip new">Bolt.new</span></div>
-      </div>
-    </article>
-
-    <article class="weapon epic rv d3">
-      <div class="weapon-head"><div class="ico">🧊</div><div><small>Epic · Special</small><h3>3D &amp; Web Games</h3></div></div>
-      <div class="weapon-body">
-        <div class="stat"><span class="new">Three.js · WebGL</span><div class="stat-bar"><b style="--v:86;--c:var(--epic)"></b></div><em>86</em></div>
-        <div class="stat"><span class="new">Browser games</span><div class="stat-bar"><b style="--v:88;--c:var(--epic)"></b></div><em>88</em></div>
-        <div class="stat"><span>Shaders · GLSL</span><div class="stat-bar"><b style="--v:76;--c:var(--epic)"></b></div><em>76</em></div>
-        <div class="loadout"><span class="chip">Canvas</span><span class="chip new">3D scroll sites</span><span class="chip">Animation</span><span class="chip">Performance</span></div>
-      </div>
-    </article>
-
-    <article class="weapon rare rv">
-      <div class="weapon-head"><div class="ico">🎨</div><div><small>Rare · Support</small><h3>Creative Suite</h3></div></div>
-      <div class="weapon-body">
-        <div class="stat"><span>Blender</span><div class="stat-bar"><b style="--v:80;--c:var(--rare)"></b></div><em>80</em></div>
-        <div class="stat"><span>Figma · UI/UX</span><div class="stat-bar"><b style="--v:82;--c:var(--rare)"></b></div><em>82</em></div>
-        <div class="stat"><span>After Effects</span><div class="stat-bar"><b style="--v:72;--c:var(--rare)"></b></div><em>72</em></div>
-        <div class="loadout"><span class="chip">Game UI</span><span class="chip">Level design</span><span class="chip">Storyboarding</span></div>
-      </div>
-    </article>
-
-    <article class="weapon rare rv d1">
-      <div class="weapon-head"><div class="ico">🛡️</div><div><small>Rare · Armor</small><h3>Cloud &amp; Tools</h3></div></div>
-      <div class="weapon-body">
-        <div class="stat"><span>AWS (certified)</span><div class="stat-bar"><b style="--v:80;--c:var(--rare)"></b></div><em>80</em></div>
-        <div class="stat"><span>Git · GitHub</span><div class="stat-bar"><b style="--v:90;--c:var(--rare)"></b></div><em>90</em></div>
-        <div class="stat"><span>Deploy · CI/CD</span><div class="stat-bar"><b style="--v:78;--c:var(--rare)"></b></div><em>78</em></div>
-        <div class="loadout"><span class="chip">Serverless</span><span class="chip">GitHub Pages</span><span class="chip">Linux</span></div>
-      </div>
-    </article>
-  </div>
-</section>
-
-<!-- ================= STAGE 3 · MISSIONS (projects) ================= -->
-<section class="stage" id="missions" data-stage="3" data-name="MISSIONS">
-  <div class="stage-head rv">
-    <span class="stage-no"><i>03</i> Missions · Projects</span>
-    <h2 class="stage-title">MISSIONS CLEARED</h2>
-    <p class="stage-sub">Boss fights I've taken on: games, platforms, AI systems and research. Pick a game mode to filter.</p>
-  </div>
-  <div class="modes rv" role="group" aria-label="Filter missions">
-    <button class="mode on" data-mode="all" aria-pressed="true">All Modes</button>
-    <button class="mode" data-mode="game" aria-pressed="false">🎮 Game Dev</button>
-    <button class="mode" data-mode="web" aria-pressed="false">🌐 Web</button>
-    <button class="mode" data-mode="ai" aria-pressed="false">🧠 AI / ML</button>
-    <button class="mode" data-mode="hack" aria-pressed="false">🏆 Hackathon</button>
-    <button class="mode" data-mode="research" aria-pressed="false">📄 Research</button>
-  </div>
-
-  <div class="missions">
-    <article class="mission rv" data-cat="game ai">
-      <div class="m-icon" style="--bg:linear-gradient(135deg,#FFC531,#FF8A00)">🤖</div>
-      <div class="mission-body"><div class="m-meta"><span class="status live">NEW</span><span class="diff">★★★★☆</span></div>
-        <h3>Unity Game Dev AI Skill</h3>
-        <p>A Unity game-development skill pack for AI coding agents: game specs, architecture and production C# patterns, so an agent can build Unity games like a senior dev.</p>
-        <div class="tags"><span class="chip">Unity 6</span><span class="chip">C#</span><span class="chip">AI Agents</span><span class="chip">Claude</span></div>
-        <a class="mission-link" href="https://github.com/MohitOrange/unity-game-development-ai-skill" target="_blank" rel="noopener">View on GitHub ↗</a>
-      </div>
-    </article>
-
-    <article class="mission rv d1" data-cat="game">
-      <div class="m-icon" style="--bg:linear-gradient(135deg,#FF4FA3,#8B5CF6)">🗡️</div>
-      <div class="mission-body"><div class="m-meta"><span class="status">CLEARED</span><span class="diff">★★★★★</span></div>
-        <h3>Void Protocol</h3>
-        <p>Third-person action RPG in Unity with procedurally generated dungeons, custom shader VFX and an adaptive AI enemy system.</p>
-        <div class="tags"><span class="chip">Unity</span><span class="chip">C#</span><span class="chip">ProcGen</span><span class="chip">HLSL</span></div>
-      </div>
-    </article>
-
-    <article class="mission rv d2" data-cat="game">
-      <div class="m-icon" style="--bg:linear-gradient(135deg,#8FDBFF,#2F6BFF)">🌀</div>
-      <div class="mission-body"><div class="m-meta"><span class="status">CLEARED</span><span class="diff">★★★★★</span></div>
-        <h3>Echo Realms</h3>
-        <p>Multiplayer puzzle-platformer in Unreal Engine 5 with Lumen global illumination, Nanite meshes and custom networked physics.</p>
-        <div class="tags"><span class="chip">Unreal 5</span><span class="chip">C++</span><span class="chip">Blueprints</span><span class="chip">Multiplayer</span></div>
-      </div>
-    </article>
-
-    <article class="mission rv" data-cat="web">
-      <div class="m-icon" style="--bg:linear-gradient(135deg,#22C86F,#2F6BFF)">🛰️</div>
-      <div class="mission-body"><div class="m-meta"><span class="status">CLEARED</span><span class="diff">★★★★☆</span></div>
-        <h3>Nexus Platform</h3>
-        <p>Full-stack SaaS platform with real-time collaboration, an AI-powered analytics dashboard and a microservices backend built for 10k+ concurrent users.</p>
-        <div class="tags"><span class="chip">Next.js</span><span class="chip">Node</span><span class="chip">PostgreSQL</span><span class="chip">Redis</span></div>
-      </div>
-    </article>
-
-    <article class="mission rv d1" data-cat="web">
-      <div class="m-icon" style="--bg:linear-gradient(135deg,#FFC531,#22C86F)">🧱</div>
-      <div class="mission-body"><div class="m-meta"><span class="status">CLEARED</span><span class="diff">★★★☆☆</span></div>
-        <h3>Architect CMS</h3>
-        <p>Headless CMS in Laravel + React with a drag-and-drop page builder, multi-tenant architecture and real-time collaborative editing.</p>
-        <div class="tags"><span class="chip">Laravel</span><span class="chip">React</span><span class="chip">MySQL</span><span class="chip">WebSockets</span></div>
-      </div>
-    </article>
-
-    <article class="mission rv d2" data-cat="ai">
-      <div class="m-icon" style="--bg:linear-gradient(135deg,#8B5CF6,#2F6BFF)">🧬</div>
-      <div class="mission-body"><div class="m-meta"><span class="status">CLEARED</span><span class="diff">★★★★☆</span></div>
-        <h3>Persona Matrix</h3>
-        <p>Personality classification with NLP and transformer models: predicts MBTI types from text patterns at 87% accuracy.</p>
-        <div class="tags"><span class="chip">Python</span><span class="chip">PyTorch</span><span class="chip">Transformers</span><span class="chip">FastAPI</span></div>
-      </div>
-    </article>
-
-    <article class="mission rv" data-cat="ai game">
-      <div class="m-icon" style="--bg:linear-gradient(135deg,#FF3B3B,#FF8A00)">👁️</div>
-      <div class="mission-body"><div class="m-meta"><span class="status">CLEARED</span><span class="diff">★★★★☆</span></div>
-        <h3>Vision Core</h3>
-        <p>Real-time computer vision for game worlds: object detection and scene understanding that let NPCs react to what they see.</p>
-        <div class="tags"><span class="chip">OpenCV</span><span class="chip">YOLO</span><span class="chip">TensorFlow</span><span class="chip">Unity ML</span></div>
-      </div>
-    </article>
-
-    <article class="mission rv d1" data-cat="hack">
-      <div class="m-icon" style="--bg:linear-gradient(135deg,#1B1530,#4A4363)">⛓️</div>
-      <div class="mission-body"><div class="m-meta"><span class="status">1ST PLACE</span><span class="diff">★★★★★</span></div>
-        <h3>Quantum Chain</h3>
-        <p>Decentralized identity verification on the blockchain, built in 36 hours. Won 1st place at the National Blockchain Hackathon.</p>
-        <div class="tags"><span class="chip">Solidity</span><span class="chip">Web3.js</span><span class="chip">React</span><span class="chip">IPFS</span></div>
-      </div>
-    </article>
-
-    <article class="mission rv d2" data-cat="research">
-      <div class="m-icon" style="--bg:linear-gradient(135deg,#FF4FA3,#FFC531)">🏔️</div>
-      <div class="mission-body"><div class="m-meta"><span class="status">PUBLISHED</span><span class="diff">★★★★☆</span></div>
-        <h3>Fractal Dynamics</h3>
-        <p>Research on fractal geometry for procedural terrain in real-time rendering, comparing noise functions against their compute cost.</p>
-        <div class="tags"><span class="chip">Python</span><span class="chip">GLSL</span><span class="chip">NumPy</span><span class="chip">Matplotlib</span></div>
-      </div>
-    </article>
-  </div>
-
-  <div class="recent-head rv">
-    <h3>🔥 Latest Drops on GitHub</h3>
-    <a href="https://github.com/MohitOrange?tab=repositories" target="_blank" rel="noopener">All repos ↗</a>
-  </div>
-  <div class="recent">
-    <a class="repo rv" href="https://github.com/MohitOrange/gta-neon-coast" target="_blank" rel="noopener"><span class="ico">🌴</span><span><b>GTA Neon Coast</b><small>Updated Nov 2026</small></span></a>
-    <a class="repo rv d1" href="https://github.com/MohitOrange/orange" target="_blank" rel="noopener"><span class="ico">🍊</span><span><b>Orange</b><small>Updated Nov 2026</small></span></a>
-    <a class="repo rv d2" href="https://github.com/MohitOrange/2dshooting" target="_blank" rel="noopener"><span class="ico">🔫</span><span><b>2D Shooting</b><small>Updated Nov 2026</small></span></a>
-    <a class="repo rv d3" href="https://github.com/MohitOrange/neon-brawl" target="_blank" rel="noopener"><span class="ico">🥊</span><span><b>Neon Brawl</b><small>Updated Oct 2026</small></span></a>
-    <a class="repo rv" href="https://github.com/MohitOrange/finger-ninja" target="_blank" rel="noopener"><span class="ico">🥷</span><span><b>Finger Ninja</b><small>Updated Oct 2026</small></span></a>
-    <a class="repo rv d1" href="https://github.com/MohitOrange/hand-verse" target="_blank" rel="noopener"><span class="ico">✋</span><span><b>Hand-Verse</b><small>Updated Oct 2026</small></span></a>
-    <a class="repo rv d2" href="https://github.com/MohitOrange/magic-mushrooms" target="_blank" rel="noopener"><span class="ico">🍄</span><span><b>Magic Mushrooms</b><small>Updated Oct 2026</small></span></a>
-    <a class="repo rv d3" href="https://github.com/MohitOrange/ASCII-Vision-" target="_blank" rel="noopener"><span class="ico">👾</span><span><b>ASCII Vision</b><small>Updated Sep 2026</small></span></a>
-    <a class="repo rv" href="https://github.com/MohitOrange/gta-clone-unity" target="_blank" rel="noopener"><span class="ico">🚗</span><span><b>Open World (Unity)</b><small>Updated Sep 2026</small></span></a>
-    <a class="repo rv d1" href="https://github.com/MohitOrange/GAT_GAME" target="_blank" rel="noopener"><span class="ico">🕹️</span><span><b>GAT Game</b><small>Updated Jul 2026</small></span></a>
-    <a class="repo rv d2" href="https://github.com/MohitOrange/Tamil-New-Year-Game" target="_blank" rel="noopener"><span class="ico">🎉</span><span><b>Tamil New Year Game</b><small>Updated Apr 2026</small></span></a>
-    <a class="repo rv d3" href="https://github.com/MohitOrange/Cinema-Friends-Hub" target="_blank" rel="noopener"><span class="ico">🎬</span><span><b>Cinema Friends Hub</b><small>Updated Jul 2025</small></span></a>
-  </div>
-</section>
-
-<!-- ================= STAGE 4 · ULTIMATES (AI lab + math) ================= -->
-<section class="stage" id="ultimates" data-stage="4" data-name="AI LAB">
-  <div class="stage-head rv">
-    <span class="stage-no"><i>04</i> AI Lab · Special Abilities</span>
-    <h2 class="stage-title">ULTIMATE ABILITIES</h2>
-    <p class="stage-sub">AI and ML systems I've trained and shipped, each one a special move with real numbers behind it.</p>
-  </div>
-  <div class="ults">
-    <article class="ult rv" style="--c:var(--purple)">
-      <div class="ult-top"><span class="ult-key">Q</span><h3>Personality Classifier</h3></div>
-      <p>MBTI personality prediction from text using a fine-tuned BERT transformer.</p>
-      <div class="ult-stats"><span class="chip">BERT fine-tuned</span><span class="chip">Accuracy 87.3%</span><span class="chip">8,675 samples</span></div>
-    </article>
-    <article class="ult rv d1" style="--c:var(--red)">
-      <div class="ult-top"><span class="ult-key">W</span><h3>Adaptive Game AI</h3></div>
-      <p>Reinforcement-learning agents trained in custom Unity arenas. Reward shaping beats hand-written heuristics by 2.4×.</p>
-      <div class="ult-stats"><span class="chip">ML-Agents</span><span class="chip">PPO</span><span class="chip">10M steps</span></div>
-    </article>
-    <article class="ult rv d2" style="--c:var(--blue)">
-      <div class="ult-top"><span class="ult-key">E</span><h3>Computer Vision Pipeline</h3></div>
-      <p>Real-time object detection on 30 fps video streams, so NPCs react to changes in the scene.</p>
-      <div class="ult-stats"><span class="chip">YOLOv8</span><span class="chip">18 ms latency</span><span class="chip">mAP 92.1%</span></div>
-    </article>
-    <article class="ult rv d3" style="--c:var(--orange)">
-      <div class="ult-top"><span class="ult-key">R</span><h3>Predictive Analytics</h3></div>
-      <p>LSTM time-series forecasting that predicts player churn 7 days ahead in online games.</p>
-      <div class="ult-stats"><span class="chip">LSTM + attention</span><span class="chip">Precision 79%</span><span class="chip">Recall 83%</span></div>
-    </article>
-  </div>
-
-  <div class="perks">
-    <div class="perk rv" style="--c:var(--blue)"><b>∫</b><span>Calculus</span><small>Passive · +INT</small></div>
-    <div class="perk rv d1" style="--c:var(--red)"><b>⊗</b><span>Linear Algebra</span><small>Vectors &amp; matrices</small></div>
-    <div class="perk rv d2" style="--c:var(--gold)"><b>∑</b><span>Probability</span><small>Stats &amp; Bayes</small></div>
-    <div class="perk rv d3" style="--c:var(--green)"><b>∞</b><span>Topology</span><small>Manifolds</small></div>
-    <div class="perk rv d4" style="--c:var(--purple)"><b>⌬</b><span>Graph Theory</span><small>Networks &amp; paths</small></div>
-  </div>
-</section>
-
-<!-- ================= STAGE 5 · QUEST LOG (timeline) ================= -->
-<section class="stage" id="quests" data-stage="5" data-name="QUEST LOG">
-  <div class="stage-head rv">
-    <span class="stage-no"><i>05</i> Quest Log · Journey</span>
-    <h2 class="stage-title">LEVEL MAP</h2>
-    <p class="stage-sub">Every level I've cleared so far. Scroll down to level up with me.</p>
-  </div>
-  <ol class="quest" style="list-style:none">
-    <li class="lvl rv"><div class="lvl-node"><span>LV<b>1</b></span></div>
-      <div class="lvl-card"><span class="ach">✔ Achievement unlocked</span><h3>Full-Stack Developer</h3><div class="org">Laravel + React projects</div>
-        <p>Shipped my first production web apps for real users and learned Laravel, MySQL, React and deployment pipelines along the way.</p><span class="reward">+3 client projects shipped</span></div></li>
-    <li class="lvl rv"><div class="lvl-node"><span>LV<b>2</b></span></div>
-      <div class="lvl-card"><span class="ach">✔ Achievement unlocked</span><h3>First Game Released</h3><div class="org">Indie dev · Unity Store</div>
-        <p>Published my first commercial Unity game with a custom physics engine, procedural levels and an original soundtrack.</p><span class="reward">+500 downloads in month one</span></div></li>
-    <li class="lvl rv"><div class="lvl-node"><span>LV<b>3</b></span></div>
-      <div class="lvl-card"><span class="ach">✔ Achievement unlocked</span><h3>AWS Certified Developer</h3><div class="org">Amazon Web Services</div>
-        <p>Certified in cloud architecture, serverless computing and scalable infrastructure, then applied it to production deployments.</p><span class="reward">+Cloud armor equipped</span></div></li>
-    <li class="lvl rv"><div class="lvl-node"><span>LV<b>4</b></span></div>
-      <div class="lvl-card"><span class="ach">✔ Achievement unlocked</span><h3>BCA</h3><div class="org">Specialization: AI &amp; Game Systems</div>
-        <p>Computer science with a focus on artificial intelligence, game development and advanced mathematics, consistently among the top performers.</p><span class="reward">+INT · +Logic</span></div></li>
-    <li class="lvl rv"><div class="lvl-node"><span>LV<b>5</b></span></div>
-      <div class="lvl-card"><span class="ach">✔ Achievement unlocked</span><h3>Game Jam Winner</h3><div class="org">Global Game Jam</div>
-        <p>Designed and built a complete Unity game in 48 hours with custom shaders, physics puzzles and adaptive AI. Top 5% globally.</p><span class="reward">+Speedrun badge</span></div></li>
-    <li class="lvl boss rv"><div class="lvl-node"><span>LV<b>6</b></span></div>
-      <div class="lvl-card"><span class="ach">👑 Boss defeated</span><h3>1st Place · Blockchain Hackathon</h3><div class="org">National Tech Championship</div>
-        <p>Built a decentralized identity verification system in 36 hours and took 1st place against 200+ teams from 40 colleges.</p><span class="reward">+Champion title</span></div></li>
-    <li class="lvl boss rv"><div class="lvl-node"><span>LV<b>7</b></span></div>
-      <div class="lvl-card"><span class="ach">👑 Boss defeated</span><h3>AI Research Publication</h3><div class="org">National Conference on ML</div>
-        <p>Published research on personality classification with transformer-based NLP, presented at a national conference and given the Best Paper award.</p><span class="reward">+Best Paper award</span></div></li>
-    <li class="lvl rv"><div class="lvl-node"><span>LV<b>8</b></span></div>
-      <div class="lvl-card"><span class="ach" style="color:var(--red)">⚡ Current season</span><h3>The 2026 Grind</h3><div class="org">Game dev · AI · 3D web</div>
-        <p>Went all-in on building: shooters, brawlers, open-world and hand-controlled games, CV experiments, plus an AI skill for Unity game development.</p><span class="reward">+10 game builds this year</span></div></li>
-    <li class="lvl next rv"><div class="lvl-node"><span>LV<b>?</b></span></div>
-      <div class="lvl-card"><span class="ach" style="color:var(--ink)">🔒 Next level</span><h3>Your Project Here</h3><div class="org">Co-op mode available</div>
-        <p>Need a game, a web app or an AI-powered tool built? This level unlocks when we team up.</p><a class="reward" href="#coop" style="color:var(--ink)">▶ Unlock level</a></div></li>
-  </ol>
-</section>
-
-<!-- ================= STAGE 6 · SIDE QUESTS (interests) ================= -->
-<section class="stage" id="side" data-stage="6" data-name="SIDE QUESTS">
-  <div class="stage-head rv">
-    <span class="stage-no"><i>06</i> Side Quests · Beyond the Screen</span>
-    <h2 class="stage-title">COLLECTIBLES</h2>
-    <p class="stage-sub">What fuels me when I'm not shipping code.</p>
-  </div>
-  <div class="cards">
-    <div class="tcard rv" style="--c:var(--gold)"><div class="ico">🏎️</div><h3>Supercars</h3><p>Engineering &amp; design</p></div>
-    <div class="tcard rv d1" style="--c:var(--red)"><div class="ico">🏍️</div><h3>Motorbikes</h3><p>Speed &amp; mechanics</p></div>
-    <div class="tcard rv d2" style="--c:var(--sky)"><div class="ico">🎬</div><h3>Cinema</h3><p>Film &amp; direction</p></div>
-    <div class="tcard rv d3" style="--c:var(--pink)"><div class="ico">🎮</div><h3>Gaming</h3><p>AAA &amp; indie</p></div>
-    <div class="tcard rv" style="--c:var(--green)"><div class="ico">🔬</div><h3>Technology</h3><p>Emerging tech</p></div>
-    <div class="tcard rv d1" style="--c:var(--orange)"><div class="ico">🎨</div><h3>Design</h3><p>Creative &amp; visual</p></div>
-    <div class="tcard rv d2" style="--c:var(--blue)"><div class="ico">📐</div><h3>Mathematics</h3><p>Patterns &amp; logic</p></div>
-    <div class="tcard rv d3" style="--c:var(--purple)"><div class="ico">🤖</div><h3>AI</h3><p>Research &amp; systems</p></div>
-  </div>
-</section>
-
-<!-- ================= STAGE 7 · CO-OP (contact) ================= -->
-<section class="stage" id="coop" data-stage="7" data-name="CO-OP">
-  <div class="stage-head rv" style="text-align:center">
-    <span class="stage-no"><i>07</i> Co-op · Contact</span>
-  </div>
-  <div class="coop rv">
-    <div class="continue">CONTINUE? <span class="count" id="count">9</span></div>
-    <p>Player 2, press start. I'm open to game dev, full-stack and AI projects, freelance or full-time. I usually reply within 24 hours.</p>
-    <div class="links">
-      <a class="clink" href="mailto:mohitgamedeveloper@gmail.com"><span class="ico">✉️</span><b>Email</b><small>mohitgamedeveloper@gmail.com</small></a>
-      <a class="clink" href="https://www.linkedin.com/in/mohit-m-574b2a245" target="_blank" rel="noopener"><span class="ico">💼</span><b>LinkedIn</b><small>in/mohit-m</small></a>
-      <a class="clink" href="https://github.com/MohitOrange" target="_blank" rel="noopener"><span class="ico">🐙</span><b>GitHub</b><small>@MohitOrange</small></a>
-      <a class="clink" href="https://www.instagram.com/mohitgamedev" target="_blank" rel="noopener"><span class="ico">📸</span><b>Instagram</b><small>@mohitgamedev</small></a>
+  <!-- 6 · trophy -->
+  <section class="scene txt-right" id="s6">
+    <div class="copy">
+      <p class="tag">Stage 06 · Loot</p>
+      <h2 class="big" data-split>LOOT</h2>
+      <ul class="loot">
+        <li><b data-count="30">30+</b>Projects</li>
+        <li><b data-count="10">10+</b>Games</li>
+        <li><b data-count="8">8+</b>Hackathons</li>
+        <li><b>🥇</b>1st Place</li>
+        <li><b>📄</b>Best Paper</li>
+        <li><b>☁️</b>AWS Cert</li>
+      </ul>
     </div>
-    <div class="hero-cta" style="justify-content:center">
-      <a class="btn red" href="mailto:mohitgamedeveloper@gmail.com">▶ Insert Coin · Hire Me</a>
+  </section>
+
+  <!-- 7 · GG -->
+  <section class="scene mid" id="s7">
+    <p class="tag">Final stage</p>
+    <div class="foot">
+      <h2 class="big" data-split>PLAYER 2?</h2>
+      <div class="links">
+        <a href="mailto:mohitgamedeveloper@gmail.com" aria-label="Email"><span>✉️</span>Email</a>
+        <a href="https://www.linkedin.com/in/mohit-m-574b2a245" target="_blank" rel="noopener"><span>💼</span>LinkedIn</a>
+        <a href="https://github.com/MohitOrange" target="_blank" rel="noopener"><span>🐙</span>GitHub</a>
+        <a href="https://www.instagram.com/mohitgamedev" target="_blank" rel="noopener"><span>📸</span>Instagram</a>
+      </div>
+      <p class="credit">© <span id="year">2026</span> Mohit · Thanks for playing</p>
     </div>
-  </div>
-</section>
+  </section>
 </main>
-
-<footer>
-  <b>MOHIT</b>
-  <span class="saved">✔ GAME SAVED</span>
-  <span>© <span id="year">2026</span> · THANKS FOR PLAYING</span>
-</footer>
 
 <script src="js/main.js" defer></script>
 <script type="module" src="js/arena.js"></script>
