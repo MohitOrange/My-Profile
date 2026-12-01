@@ -34,8 +34,27 @@
     S.scenePos = Math.min(n - 1, i + (i < n - 1 ? (y - tops[i]) / span : 0));
     const left = Math.max(1, Math.round(100 - (S.scenePos / (n - 1)) * 99));
     if (left !== lastAlive) { lastAlive = left; alive.textContent = left; }
-    phase.innerHTML = `Phase <b>${Math.round(S.scenePos) + 1}</b>/${n}`;
+    const cur = Math.round(S.scenePos);
+    phase.innerHTML = `Phase <b>${cur + 1}</b>/${n}`;
+    slots.forEach((s, j) => s.classList.toggle('on', j === cur % 3));
+    if (cur !== lastStage) { lastStage = cur; post(STAGE_FEED[cur]); }
   }
+
+  /* Feed under the minimap */
+  const feed = $('#feed'), slots = $$('.slot');
+  const STAGE_FEED = ['jumped from the <b>plane</b>', 'landed in <b>town</b>', 'looted <b>Unity 6</b>', 'opened the <b>map</b>', '<b>zone</b> is closing', 'secured the <b>airdrop</b>', 'reached the <b>final circle</b>'];
+  const SHIPPED = ['GTA Neon Coast', 'Neon Brawl', 'Finger Ninja', 'Unity AI Skill', 'Hand-Verse', 'ASCII Vision', '2D Shooting'];
+  let lastStage = -1;
+  function post(html) {
+    if (!feed) return;
+    const li = document.createElement('li');
+    li.innerHTML = 'Mohit ' + html;
+    feed.prepend(li);
+    while (feed.children.length > 3) feed.lastElementChild.remove();
+    li.addEventListener('animationend', () => li.remove(), { once: true });
+  }
+  if (!reduce) setInterval(() => { if (!document.hidden) post(`shipped <b>${SHIPPED[(Math.random() * SHIPPED.length) | 0]}</b>`); }, 7000);
+  setTimeout(() => { const l = $('#loader'); if (l) l.classList.add('done'); }, 9000);
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
   function measure() { tops = scenes.map(s => s.offsetTop); onScroll(); }
   addEventListener('scroll', onScroll, { passive: true });

@@ -13,13 +13,24 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/objects/Sky.js" crossorigin>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/objects/Lensflare.js" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 <a class="skip" href="#s6">Skip to contact</a>
 <canvas id="arena" aria-hidden="true"></canvas>
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="ld">
+    <p class="ld-k">Matchmaking</p>
+    <p class="ld-p"><b id="ld-n">0</b><span>/100 players</span></p>
+    <div class="ld-bar"><i id="ld-bar"></i></div>
+    <p class="ld-msg" id="ld-msg">Connecting…</p>
+  </div>
+</div>
 <div class="vignette" aria-hidden="true"></div>
 
 <!-- ============ HUD ============ -->
@@ -40,6 +51,12 @@
 <div class="mini" aria-hidden="true">
   <canvas id="minimap"></canvas>
   <span class="phase" id="phase">Phase 1/7</span>
+  <ul class="feed" id="feed"></ul>
+</div>
+<div class="slots" aria-hidden="true">
+  <div class="slot" data-s="0"><b>1</b><span>Unity 6</span><em>C#</em></div>
+  <div class="slot" data-s="1"><b>2</b><span>React</span><em>TS</em></div>
+  <div class="slot" data-s="2"><b>3</b><span>PyTorch</span><em>PY</em></div>
 </div>
 
 <!-- ============ Map labels: projects as drop locations ============ -->
