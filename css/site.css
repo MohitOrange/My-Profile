@@ -52,8 +52,8 @@ main{position:relative;padding-top:0}
 .strip{position:relative;min-height:clamp(300px,42vh,520px);margin-top:calc(var(--sk) * -1);display:flex;align-items:center;overflow:hidden;isolation:isolate;
   clip-path:polygon(0 var(--sk),100% 0,100% calc(100% - var(--sk)),0 100%);padding:calc(var(--sk) + 26px) clamp(18px,4vw,64px) calc(var(--sk) + 26px) calc(var(--side) + clamp(40px,6vw,110px))}
 .strip:first-child{margin-top:0;clip-path:polygon(0 0,100% 0,100% calc(100% - var(--sk)),0 100%)}
-.strip .bg{position:absolute;inset:-14% 0;z-index:-2;background:#14181d center/cover no-repeat;filter:contrast(1.14) saturate(1.12) brightness(.9);transform:translate3d(0,0,0) scale(1.02);will-change:transform;transition:filter .6s}
-.strip:hover .bg{filter:contrast(1.18) saturate(1.2) brightness(.96)}
+.strip .bg{position:absolute;inset:-14% 0;z-index:-2;background:#14181d center/cover no-repeat;filter:contrast(1.06) saturate(1.06) brightness(.92);transform:translate3d(0,0,0) scale(1.02);will-change:transform;transition:filter .6s}
+.strip:hover .bg{filter:contrast(1.1) saturate(1.12) brightness(1)}
 .strip::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
   background:linear-gradient(270deg,rgba(6,7,9,.84) 0%,rgba(6,7,9,.42) 32%,rgba(6,7,9,0) 58%),linear-gradient(90deg,rgba(6,7,9,.7) 0%,rgba(6,7,9,0) 26%),
     linear-gradient(180deg,rgba(18,40,58,.22),rgba(255,110,30,.14));mix-blend-mode:normal}
@@ -136,6 +136,8 @@ main{position:relative;padding-top:0}
 .embers{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}
 .foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:22px clamp(18px,4vw,64px) 28px calc(var(--side) + clamp(40px,6vw,110px));font:500 .86rem/1.4 var(--ui);color:var(--muted)}
 .foot a{color:var(--amber);text-decoration:none;font-weight:600}
+.foot .credit{font-size:.74rem;opacity:.7}
+.foot .credit a{font-weight:500}
 
 /* Scroll reveal */
 .txt,.contact,.own{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .9s cubic-bezier(.2,.8,.2,1)}

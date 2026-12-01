@@ -13,6 +13,7 @@
     s.dataset.painted = '1';
     const bg = $('.bg', s);
     if (bg && s.dataset.img) bg.style.backgroundImage = `url("${s.dataset.img}")`;
+    if (bg && s.dataset.pos) bg.style.backgroundPosition = s.dataset.pos;
   };
   if (strips[0]) paint(strips[0]);
   if ('IntersectionObserver' in window) {
