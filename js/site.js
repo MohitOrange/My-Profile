@@ -64,7 +64,7 @@
         const bg = s.firstElementChild;
         if (bg && bg.classList.contains('bg')) {
           const o = Math.max(-1, Math.min(1, (c - mid) / vh));
-          bg.style.transform = `translate3d(0,${(o * r.height * 0.11).toFixed(1)}px,0) scale(1.03)`;
+          bg.style.transform = `translate3d(0,${(o * r.height * 0.06).toFixed(1)}px,0) scale(1.03)`;
         }
       }
     }
