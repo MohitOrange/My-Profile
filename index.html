@@ -3,162 +3,161 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MOHIT // Pixel Battle — Game Dev · Full-Stack · AI</title>
-<meta name="description" content="Mohit — Game Developer, Full-Stack Engineer and AI Builder. Unity, Unreal, React, Next.js, Three.js and AI.">
-<meta name="theme-color" content="#9EE1FF">
-<meta property="og:title" content="MOHIT // Pixel Battle">
+<title>MOHIT // Drop Zone — Game Dev · Full-Stack · AI</title>
+<meta name="description" content="Mohit — Game Developer, Full-Stack Engineer and AI Builder. Unity, Unreal, React, Next.js, Three.js and AI. Drop in.">
+<meta name="theme-color" content="#9CC9EA">
+<meta property="og:title" content="MOHIT // Drop Zone">
 <meta property="og:description" content="Game Developer · Full-Stack Engineer · AI Builder">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='56' height='56' rx='14' fill='%23FF3B3B' stroke='%231B1530' stroke-width='6'/%3E%3Ctext x='32' y='45' font-family='Arial Black,Arial' font-weight='900' font-size='34' text-anchor='middle' fill='%23fff'%3EM%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 58 18v28L32 60 6 46V18z' fill='%23FFC83D' stroke='%2314181C' stroke-width='5'/%3E%3Ctext x='32' y='43' font-family='Arial Black,Arial' font-weight='900' font-size='26' text-anchor='middle' fill='%2314181C'%3EM%3C/text%3E%3C/svg%3E">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<a class="skip" href="#s7">Skip to contact</a>
-
-<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<a class="skip" href="#s6">Skip to contact</a>
 <canvas id="arena" aria-hidden="true"></canvas>
+<div class="vignette" aria-hidden="true"></div>
 
+<!-- ============ HUD ============ -->
 <header class="hud">
-  <a class="logo" href="#s0" aria-label="Back to start"><span class="avatar">M</span><b>MOHIT</b></a>
-  <div class="xp" aria-hidden="true">
-    <span class="lv" id="lv">1/8</span>
-    <div class="xp-track"><div class="xp-fill" id="xp"></div></div>
+  <a class="player" href="#s0" aria-label="Mohit — back to the drop">
+    <span class="sq">1</span><span class="pname">MOHIT</span><span class="hp" aria-hidden="true"><i></i></span>
+  </a>
+  <div class="compass" id="compass" aria-hidden="true">
+    <div class="strip" id="strip"></div>
+    <b class="needle"></b>
+    <span class="deg" id="heading">000</span>
   </div>
-  <a class="hud-cta" href="#s7">Hire me</a>
+  <div class="hud-r">
+    <div class="alive" aria-hidden="true"><span>Alive</span><b id="alive">100</b></div>
+    <a class="squad" href="#s6">Squad up</a>
+  </div>
 </header>
+<div class="mini" aria-hidden="true">
+  <canvas id="minimap"></canvas>
+  <span class="phase" id="phase">Phase 1/7</span>
+</div>
 
-<nav class="dots" aria-label="Stages">
-  <a href="#s0" data-label="Start" aria-label="Start"></a>
-  <a href="#s1" data-label="Game Dev" aria-label="Game dev"></a>
-  <a href="#s2" data-label="Full-Stack" aria-label="Full-stack"></a>
-  <a href="#s3" data-label="AI" aria-label="AI"></a>
-  <a href="#s4" data-label="Work" aria-label="Work"></a>
-  <a href="#s5" data-label="Process" aria-label="Process"></a>
-  <a href="#s6" data-label="Loot" aria-label="Achievements"></a>
-  <a href="#s7" data-label="Contact" aria-label="Contact"></a>
+<!-- ============ Map labels: projects as drop locations ============ -->
+<nav class="pois" id="pois" aria-label="Projects on the map">
+  <a href="https://github.com/MohitOrange/gta-neon-coast" target="_blank" rel="noopener"><i></i><span>GTA Neon Coast</span></a>
+  <a href="https://github.com/MohitOrange/neon-brawl" target="_blank" rel="noopener"><i></i><span>Neon Brawl</span></a>
+  <a href="https://github.com/MohitOrange/2dshooting" target="_blank" rel="noopener"><i></i><span>2D Shooting</span></a>
+  <a href="https://github.com/MohitOrange/unity-game-development-ai-skill" target="_blank" rel="noopener"><i></i><span>Unity AI Skill</span></a>
+  <a href="https://github.com/MohitOrange/finger-ninja" target="_blank" rel="noopener"><i></i><span>Finger Ninja</span></a>
+  <a href="https://github.com/MohitOrange/hand-verse" target="_blank" rel="noopener"><i></i><span>Hand-Verse</span></a>
+  <a href="https://github.com/MohitOrange/ASCII-Vision-" target="_blank" rel="noopener"><i></i><span>ASCII Vision</span></a>
+  <a href="https://github.com/MohitOrange/gta-clone-unity" target="_blank" rel="noopener"><i></i><span>Open World</span></a>
+  <a href="https://github.com/MohitOrange/magic-mushrooms" target="_blank" rel="noopener"><i></i><span>Magic Mushrooms</span></a>
+  <a href="https://github.com/MohitOrange/Tamil-New-Year-Game" target="_blank" rel="noopener"><i></i><span>Tamil New Year</span></a>
+  <span class="old"><i></i><span>Void Protocol</span></span>
+  <span class="old"><i></i><span>Echo Realms</span></span>
 </nav>
 
 <main>
-  <!-- 0 · voxels form MOHIT -->
-  <section class="scene mid" id="s0">
-    <p class="tag">Player 1 · Ready</p>
-    <h1 class="name">MOHIT</h1>
-    <div class="foot">
-      <p class="roles"><span>Game Dev</span><i>×</i><span>Full-Stack</span><i>×</i><span>AI Builder</span></p>
+  <!-- 0 · DROP -->
+  <section class="scene hero" id="s0">
+    <div class="block">
+      <p class="kick">Season 2026 · Solo · Drop zone</p>
+      <h1 class="title">MOHIT</h1>
+      <p class="sub">Game Developer <i>/</i> Full-Stack Engineer <i>/</i> AI Builder</p>
       <div class="cta">
-        <a class="btn red" href="#s1">▶ Press Start</a>
-        <a class="btn" href="#s7">🤝 Hire Me</a>
+        <a class="btn" href="#s1">Jump ▸</a>
+        <a class="btn ghost" href="#s6">Squad up</a>
       </div>
     </div>
-    <div class="hint" aria-hidden="true"><i></i>Scroll</div>
+    <p class="hint" aria-hidden="true"><i></i>Scroll to drop</p>
   </section>
 
-  <!-- 1 · sword -->
-  <section class="scene txt-left" id="s1">
-    <div class="copy">
-      <p class="tag">Stage 01 · Main weapon</p>
-      <h2 class="big" data-split>GAME<br>DEV</h2>
-      <p class="line">Unity 6 · Unreal 5 · C# · C++</p>
-      <ul class="pills"><li>🎮 10+ games</li><li>🔫 Shooters</li><li>🥊 Brawlers</li><li>🌆 Open worlds</li></ul>
+  <!-- 1 · LANDED -->
+  <section class="scene" id="s1">
+    <div class="block">
+      <p class="kick">01 · Landed</p>
+      <h2 class="title">THE PLAYER</h2>
+      <p class="sub">I build games, web apps and AI tools. Unity &amp; Unreal on the battlefield, React &amp; Next.js on the web, AI in every loadout.</p>
+      <ul class="tags"><li>Class · Creative Technologist</li><li>Main · Game Dev</li><li>Status · Open to work</li></ul>
     </div>
   </section>
 
-  <!-- 2 · </> -->
-  <section class="scene txt-right" id="s2">
-    <div class="copy">
-      <p class="tag">Stage 02 · Daily driver</p>
-      <h2 class="big" data-split>FULL<br>STACK</h2>
-      <p class="line">React · Next.js · Node · Laravel</p>
-      <ul class="pills"><li>⚡ Three.js</li><li>🧊 WebGL</li><li>🗄️ PostgreSQL</li><li>🔌 WebSockets</li></ul>
-    </div>
-  </section>
-
-  <!-- 3 · robot -->
-  <section class="scene txt-left" id="s3">
-    <div class="copy">
-      <p class="tag">Stage 03 · Ultimate</p>
-      <h2 class="big" data-split>AI<br>BUILDER</h2>
-      <p class="line">LLM agents · Computer vision · PyTorch</p>
-      <ul class="pills"><li>🧠 87% BERT</li><li>👁️ 18 ms YOLO</li><li>🤖 2.4× RL agents</li></ul>
-    </div>
-  </section>
-
-  <!-- 4 · controller + project marquee -->
-  <section class="scene mid work" id="s4">
-    <p class="tag">Stage 04 · Missions</p>
-    <div class="foot wide">
-      <h2 class="big" data-split>MY WORK</h2>
-      <div class="marquee" aria-label="Projects">
-        <div class="track">
-          <a href="https://github.com/MohitOrange/gta-neon-coast" target="_blank" rel="noopener">🌴 GTA Neon Coast</a>
-          <a href="https://github.com/MohitOrange/neon-brawl" target="_blank" rel="noopener">🥊 Neon Brawl</a>
-          <a href="https://github.com/MohitOrange/finger-ninja" target="_blank" rel="noopener">🥷 Finger Ninja</a>
-          <a href="https://github.com/MohitOrange/unity-game-development-ai-skill" target="_blank" rel="noopener">🤖 Unity AI Skill</a>
-          <a href="https://github.com/MohitOrange/hand-verse" target="_blank" rel="noopener">✋ Hand-Verse</a>
-          <a href="https://github.com/MohitOrange/2dshooting" target="_blank" rel="noopener">🔫 2D Shooting</a>
-          <a href="https://github.com/MohitOrange/ASCII-Vision-" target="_blank" rel="noopener">👾 ASCII Vision</a>
-          <a href="https://github.com/MohitOrange/magic-mushrooms" target="_blank" rel="noopener">🍄 Magic Mushrooms</a>
-          <a href="https://github.com/MohitOrange/gta-clone-unity" target="_blank" rel="noopener">🚗 Open World</a>
-          <a href="https://github.com/MohitOrange/Tamil-New-Year-Game" target="_blank" rel="noopener">🎉 Tamil New Year</a>
-        </div>
-      </div>
-      <div class="marquee rev" aria-hidden="true">
-        <div class="track">
-          <span>🗡️ Void Protocol</span><span>🌀 Echo Realms</span><span>🛰️ Nexus Platform</span><span>🧬 Persona Matrix</span>
-          <span>👁️ Vision Core</span><span>⛓️ Quantum Chain</span><span>🧱 Architect CMS</span><span>🏔️ Fractal Dynamics</span>
-        </div>
-      </div>
-      <a class="btn" href="https://github.com/MohitOrange?tab=repositories" target="_blank" rel="noopener">⌥ All Repos ↗</a>
-    </div>
-  </section>
-
-  <!-- 5 · rocket -->
-  <section class="scene txt-left" id="s5">
-    <div class="copy">
-      <p class="tag">Stage 05 · Battle plan</p>
-      <h2 class="big" data-split>HOW I<br>BUILD</h2>
-      <ol class="steps">
-        <li><b>01</b><span>💡</span>Idea</li>
-        <li><b>02</b><span>🎨</span>Design</li>
-        <li><b>03</b><span>⚔️</span>Build</li>
-        <li><b>04</b><span>🚀</span>Ship</li>
-      </ol>
-    </div>
-  </section>
-
-  <!-- 6 · trophy -->
-  <section class="scene txt-right" id="s6">
-    <div class="copy">
-      <p class="tag">Stage 06 · Loot</p>
-      <h2 class="big" data-split>LOOT</h2>
+  <!-- 2 · LOOT -->
+  <section class="scene" id="s2">
+    <div class="block">
+      <p class="kick">02 · Loot</p>
+      <h2 class="title">LOADOUT</h2>
       <ul class="loot">
-        <li><b data-count="30">30+</b>Projects</li>
-        <li><b data-count="10">10+</b>Games</li>
-        <li><b data-count="8">8+</b>Hackathons</li>
-        <li><b>🥇</b>1st Place</li>
-        <li><b>📄</b>Best Paper</li>
-        <li><b>☁️</b>AWS Cert</li>
+        <li class="l3"><b>Unity 6</b><span>C# · URP · Multiplayer</span><em>Lv.3</em></li>
+        <li class="l3"><b>Unreal 5</b><span>C++ · Blueprints</span><em>Lv.3</em></li>
+        <li class="l3"><b>React · Next.js</b><span>TypeScript</span><em>Lv.3</em></li>
+        <li class="l3"><b>AI Agents</b><span>LLMs · Claude Code</span><em>Lv.3</em></li>
+        <li class="l2"><b>Three.js · WebGL</b><span>3D web</span><em>Lv.2</em></li>
+        <li class="l2"><b>Node · Laravel</b><span>PostgreSQL · Redis</span><em>Lv.2</em></li>
+        <li class="l2"><b>Computer Vision</b><span>OpenCV · YOLO</span><em>Lv.2</em></li>
+        <li class="l2"><b>Python · PyTorch</b><span>ML · RL agents</span><em>Lv.2</em></li>
+        <li class="l1"><b>Blender · Figma</b><span>Art · UI</span><em>Lv.1</em></li>
+        <li class="l1"><b>AWS</b><span>Certified</span><em>Lv.1</em></li>
       </ul>
     </div>
   </section>
 
-  <!-- 7 · GG -->
-  <section class="scene mid" id="s7">
-    <p class="tag">Final stage</p>
-    <div class="foot">
-      <h2 class="big" data-split>PLAYER 2?</h2>
+  <!-- 3 · MAP (projects float over the island) -->
+  <section class="scene map" id="s3">
+    <div class="block">
+      <p class="kick">03 · Map</p>
+      <h2 class="title">MISSIONS</h2>
+      <p class="sub">Every location is a project. Tap one to drop in.</p>
+      <a class="btn ghost" href="https://github.com/MohitOrange?tab=repositories" target="_blank" rel="noopener">All repos ↗</a>
+    </div>
+  </section>
+
+  <!-- 4 · ZONE -->
+  <section class="scene" id="s4">
+    <div class="block">
+      <p class="kick">04 · Zone</p>
+      <h2 class="title">JOURNEY</h2>
+      <ol class="phases">
+        <li><i>P1</i>Full-Stack Developer</li>
+        <li><i>P2</i>First Game Released</li>
+        <li><i>P3</i>AWS Certified Developer</li>
+        <li><i>P4</i>BCA · AI &amp; Game Systems</li>
+        <li><i>P5</i>Game Jam · Top 5% Global</li>
+        <li><i>P6</i>1st Place · Blockchain Hackathon</li>
+        <li><i>P7</i>Best Paper · AI Research</li>
+        <li class="now"><i>P8</i>2026 · 10+ Games Built</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 5 · AIRDROP -->
+  <section class="scene" id="s5">
+    <div class="block">
+      <p class="kick">05 · Airdrop</p>
+      <h2 class="title">AI DROP</h2>
+      <ul class="stats">
+        <li><b>87%</b><span>BERT personality classifier</span></li>
+        <li><b>18ms</b><span>YOLOv8 game vision</span></li>
+        <li><b>2.4×</b><span>RL agents vs heuristics</span></li>
+        <li><b>LLM</b><span>Agents &amp; AI skills</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 6 · FINAL CIRCLE -->
+  <section class="scene final" id="s6">
+    <div class="block">
+      <p class="kick">06 · Final circle</p>
+      <h2 class="title"><span>#1</span> LAST ONE STANDING</h2>
+      <p class="sub">Need a game, a web app or an AI tool built? Let's squad up.</p>
       <div class="links">
-        <a href="mailto:mohitgamedeveloper@gmail.com" aria-label="Email"><span>✉️</span>Email</a>
-        <a href="https://www.linkedin.com/in/mohit-m-574b2a245" target="_blank" rel="noopener"><span>💼</span>LinkedIn</a>
-        <a href="https://github.com/MohitOrange" target="_blank" rel="noopener"><span>🐙</span>GitHub</a>
-        <a href="https://www.instagram.com/mohitgamedev" target="_blank" rel="noopener"><span>📸</span>Instagram</a>
+        <a href="mailto:mohitgamedeveloper@gmail.com"><span>✉</span>Email</a>
+        <a href="https://www.linkedin.com/in/mohit-m-574b2a245" target="_blank" rel="noopener"><span>in</span>LinkedIn</a>
+        <a href="https://github.com/MohitOrange" target="_blank" rel="noopener"><span>⌥</span>GitHub</a>
+        <a href="https://www.instagram.com/mohitgamedev" target="_blank" rel="noopener"><span>◎</span>Instagram</a>
       </div>
-      <p class="credit">© <span id="year">2026</span> Mohit · Thanks for playing</p>
+      <p class="credit">© <span id="year">2026</span> Mohit · GG · Thanks for playing</p>
     </div>
   </section>
 </main>

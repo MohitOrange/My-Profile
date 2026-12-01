@@ -1,43 +1,30 @@
-/* MOHIT // PIXEL BATTLE — UI layer: scroll -> 3D scene position, stage dots, kinetic type, hits */
+/* MOHIT // DROP ZONE — UI layer: scroll -> camera flight, compass ticks, alive counter, hit markers */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const S = (window.__arena = window.__arena || { scenePos: 0, hit: 0 });
-  const scenes = $$('.scene'), dots = $$('.dots a');
-  const xp = $('#xp'), lv = $('#lv');
+  const S = (window.__arena = window.__arena || { scenePos: 0 });
+  const scenes = $$('.scene');
+  const alive = $('#alive'), phase = $('#phase');
 
-  /* Split big words into letters for the 3D flip-in */
-  $$('[data-split]').forEach(el => {
-    let i = 0;
-    el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim());
-    [...el.childNodes].forEach(node => {
-      if (node.nodeType !== 3) return;
-      const frag = document.createDocumentFragment();
-      [...node.textContent].forEach(ch => {
-        if (ch === ' ') { frag.append(' '); return; }
-        const s = document.createElement('span');
-        s.className = 'ch';
-        s.setAttribute('aria-hidden', 'true');
-        s.style.setProperty('--i', i++);
-        s.textContent = ch;
-        frag.append(s);
-      });
-      node.replaceWith(frag);
-    });
-  });
+  /* Compass strip: a tick every 15°, covering -180°..540° so it can scroll seamlessly */
+  const strip = $('#strip');
+  if (strip) {
+    const names = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
+    const frag = document.createDocumentFragment();
+    for (let d = -180; d <= 540; d += 15) {
+      const n = ((d % 360) + 360) % 360, s = document.createElement('span');
+      s.textContent = names[n] ?? n;
+      if (n % 90 === 0) s.className = 'c'; else if (!(n in names)) s.className = 't';
+      s.style.left = (d + 180) * 2 + 'px';
+      frag.append(s);
+    }
+    strip.append(frag);
+  }
 
-  /* Seamless marquees: append one hidden copy of the items */
-  $$('.track').forEach(t => [...t.children].forEach(c => {
-    const k = c.cloneNode(true);
-    k.setAttribute('aria-hidden', 'true');
-    k.tabIndex = -1;
-    t.append(k);
-  }));
-
-  /* Scroll -> continuous scene position (0..7) that drives the voxel morph */
-  let tops = [], ticking = false;
+  /* Scroll -> continuous section position (0..6) that drives the camera flight */
+  let tops = [], ticking = false, lastAlive = -1;
   function update() {
     ticking = false;
     const y = scrollY, n = scenes.length;
@@ -45,11 +32,9 @@
     while (i < n - 1 && y >= tops[i + 1]) i++;
     const span = i < n - 1 ? tops[i + 1] - tops[i] : 1;
     S.scenePos = Math.min(n - 1, i + (i < n - 1 ? (y - tops[i]) / span : 0));
-    const max = document.documentElement.scrollHeight - innerHeight;
-    xp.style.transform = `scaleX(${max > 0 ? Math.min(1, y / max) : 0})`;
-    const cur = Math.round(S.scenePos);
-    lv.textContent = `${cur + 1}/${n}`;
-    dots.forEach((d, j) => d.classList.toggle('on', j === cur));
+    const left = Math.max(1, Math.round(100 - (S.scenePos / (n - 1)) * 99));
+    if (left !== lastAlive) { lastAlive = left; alive.textContent = left; }
+    phase.innerHTML = `Phase <b>${Math.round(S.scenePos) + 1}</b>/${n}`;
   }
   function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
   function measure() { tops = scenes.map(s => s.offsetTop); onScroll(); }
@@ -58,44 +43,30 @@
   addEventListener('load', measure);
   measure();
 
-  /* Scene entrances (they replay each time a scene comes back into view) */
-  const counted = new WeakSet();
-  function countUp(el) {
-    if (counted.has(el) || reduce) return;
-    counted.add(el);
-    const end = +el.dataset.count, t0 = performance.now();
-    (function tick(t) {
-      const k = Math.min(1, (t - t0) / 1000);
-      el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))) + '+';
-      if (k < 1) requestAnimationFrame(tick);
-    })(t0);
-  }
-  const io = new IntersectionObserver(entries => entries.forEach(e => {
-    e.target.classList.toggle('on', e.isIntersecting);
-    if (e.isIntersecting) $$('[data-count]', e.target).forEach(countUp);
-  }), { rootMargin: '-38% 0px -38% 0px' });
+  /* Section entrances (replay when a section comes back) */
+  const io = new IntersectionObserver(entries => entries.forEach(e => e.target.classList.toggle('on', e.isIntersecting)),
+    { rootMargin: '-30% 0px -30% 0px' });
   scenes.forEach(s => io.observe(s));
   scenes[0].classList.add('on');
 
-  /* Click anywhere = a hit: floating damage number, and the voxels spark and shake */
-  const hits = ['+10 XP', 'HIT!', 'POW!', 'CRIT!', '+25 XP', 'BOOM!', '+50 XP'];
-  let combo = 0, last = 0, live = 0;
+  /* Click = shot: hit marker + damage number */
+  let live = 0;
   if (!reduce) {
     addEventListener('pointerdown', ev => {
-      if (ev.button !== 0 || live > 8 || ev.target.closest('a,button')) return;
-      const now = performance.now();
-      combo = now - last < 900 ? combo + 1 : 0;
-      last = now;
-      const txt = combo >= 2 ? `COMBO x${combo + 1}` : hits[(Math.random() * hits.length) | 0];
-      const d = document.createElement('span');
-      d.className = 'dmg' + (txt.includes('CRIT') || combo >= 4 ? ' crit' : txt.includes('XP') ? ' xp' : '');
-      d.textContent = txt;
-      d.style.left = ev.clientX + 'px';
-      d.style.top = ev.clientY + 'px';
-      document.body.append(d);
-      live++;
-      d.addEventListener('animationend', () => { d.remove(); live--; }, { once: true });
-      S.hit = now;
+      if (ev.button !== 0 || live > 10 || ev.target.closest('a,button')) return;
+      const crit = Math.random() < 0.2;
+      const mark = document.createElement('i');
+      mark.className = 'hit';
+      const dmg = document.createElement('span');
+      dmg.className = 'dmg' + (crit ? ' crit' : '');
+      dmg.textContent = crit ? 'HEADSHOT ' + (90 + ((Math.random() * 40) | 0)) : String(18 + ((Math.random() * 30) | 0));
+      [mark, dmg].forEach(el => {
+        el.style.left = ev.clientX + 'px';
+        el.style.top = ev.clientY + 'px';
+        document.body.append(el);
+        live++;
+        el.addEventListener('animationend', () => { el.remove(); live--; }, { once: true });
+      });
     }, { passive: true });
   }
 
