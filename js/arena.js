@@ -1,6 +1,5 @@
-/* MOHIT // DROP ZONE v2 — a cinematic daytime battle-royale island, generated in the browser.
-   Physical sky + image-based light, ocean, shaded terrain, wind-blown grass and trees, a full map of
-   instanced structures, and a scroll-driven "match": drop, land, loot, map, zone, airdrop, final circle. */
+/* MOHIT // THE FILM — world: a new island built in the browser (sky, ocean, terrain, forests, towns, base, port, enemy camp).
+   The story itself (actors, effects, cameras) lives in film.js and is driven by scroll. */
 import * as THREE from 'three';
 import { Sky } from 'three/addons/objects/Sky.js';
 import { Lensflare, LensflareElement } from 'three/addons/objects/Lensflare.js';
@@ -32,7 +31,7 @@ async function init() {
   const { smoothstep: ss, lerp } = THREE.MathUtils;
   const clamp01 = v => (v < 0 ? 0 : v > 1 ? 1 : v);
   const ease = k => (k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2);
-  let seed = 7331;
+  let seed = 4242;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const pick = a => a[(rnd() * a.length) | 0];
   const col = new THREE.Color();
@@ -52,15 +51,18 @@ async function init() {
   const fbm = (x, y, o = 5) => { let s = 0, a = 0.5, f = 1; for (let i = 0; i < o; i++) { s += a * noise(x * f, y * f); f *= 2.03; a *= 0.5; } return s / (1 - Math.pow(0.5, o)); };
 
   /* ================= Island layout ================= */
-  const R = 300;
+  const R = 300, SX = 1.28;
   const PADS = {
-    base: { x: 125, z: -80, r: 54 }, town: { x: -105, z: 70, r: 52 }, port: { x: 110, z: 178, r: 42 },
-    drop: { x: -70, z: -100, r: 26 }, final: { x: -10, z: 10, r: 26 },
+    base: { x: 95, z: 150, r: 50 }, town: { x: -165, z: 88, r: 52 }, port: { x: -50, z: 230, r: 40 },
+    drop: { x: 218, z: 16, r: 34 }, final: { x: 5, z: 36, r: 28 },
   };
+  const RIDGE = { x: 140, z: 10 };
+  const mountains = (x, z) => 92 * Math.exp(-((x + 40) ** 2) / 12100 - ((z + 170) ** 2) / 4900) + 64 * Math.exp(-((x - 120) ** 2) / 5300 - ((z + 185) ** 2) / 2900) + 42 * Math.exp(-((x + 215) ** 2) / 3600 - ((z + 120) ** 2) / 3600);
+  const ridgeH = (x, z) => { const dx = x - RIDGE.x, dz = z - RIDGE.z, sx = dx > 0 ? 10 : 82; return 36 * Math.exp(-(dx * dx) / (sx * sx) - (dz * dz) / 1500); };
   const rawH = (x, z) => {
-    const d = Math.hypot(x, z) / R + (fbm(x * 0.004 + 9, z * 0.004 - 3, 3) - 0.5) * 0.4;
-    const m = 1 - ss(d, 0.7, 1.0);
-    return m * (5 + Math.pow(fbm(x * 0.0052, z * 0.0052), 1.7) * 105) - (1 - m) * 18;
+    const d = Math.hypot(x / SX, z) / R + (fbm(x * 0.004 + 9, z * 0.004 - 3, 3) - 0.5) * 0.36;
+    const m = 1 - ss(d, 0.72, 1.0);
+    return m * (4 + Math.pow(fbm(x * 0.0055, z * 0.0055), 1.8) * 70 + mountains(x, z) + ridgeH(x, z)) - (1 - m) * 18;
   };
   Object.values(PADS).forEach(p => { p.h = Math.max(6, rawH(p.x, p.z)); });
   const heightAt = (x, z) => {
@@ -68,42 +70,38 @@ async function init() {
     for (const k in PADS) { const p = PADS[k], d = Math.hypot(x - p.x, z - p.z); if (d < p.r * 1.7) h = lerp(h, p.h, 1 - ss(d, p.r, p.r * 1.7)); }
     return h;
   };
-  const ROADS = [['town', 'final'], ['final', 'base'], ['final', 'drop'], ['final', 'port'], ['town', 'drop'], ['base', 'port']].map(([a, b]) => [PADS[a], PADS[b]]);
+  const ROADS = [['town', 'final'], ['final', 'base'], ['final', 'drop'], ['final', 'port'], ['base', 'port']].map(([a, b]) => [PADS[a], PADS[b]]);
   const wig = (x, z) => (noise(x * 0.02, z * 0.02) - 0.5) * 16;
-  const roadDist = (x, z) => {
-    let m = 1e9;
-    for (const [a, b] of ROADS) {
-      const vx = b.x - a.x, vz = b.z - a.z, wx = x - a.x, wz = z - a.z;
-      const t = Math.max(0, Math.min(1, (wx * vx + wz * vz) / (vx * vx + vz * vz))), dx = wx - vx * t, dz = wz - vz * t;
-      m = Math.min(m, dx * dx + dz * dz);
-    }
-    return Math.sqrt(m);
+  const segDist = (x, z, a, b) => {
+    const vx = b[0] - a[0], vz = b[1] - a[1], wx = x - a[0], wz = z - a[1];
+    const t = Math.max(0, Math.min(1, (wx * vx + wz * vz) / (vx * vx + vz * vz))), dx = wx - vx * t, dz = wz - vz * t;
+    return dx * dx + dz * dz;
   };
+  const roadDist = (x, z) => { let m = 1e9; for (const [a, b] of ROADS) m = Math.min(m, segDist(x, z, [a.x, a.z], [b.x, b.z])); return Math.sqrt(m); };
+
+  // The film's locations: west beach landing -> off-road trail -> ridge jump -> enemy camp
+  let shoreX = -120;
+  while (shoreX > -560 && heightAt(shoreX, 0) > 0.4) shoreX -= 2;
+  const trail = [];
+  for (let i = 0; i <= 10; i++) { const x0 = shoreX + 24; trail.push([x0 + (136 - x0) * (i / 10), i === 10 ? RIDGE.z : 2 + Math.sin(i * 1.7) * 9]); }
+  const ROUTE = { shoreX, z0: 0, path: trail, takeoff: [RIDGE.x + 3, RIDGE.z], land: [187, 12], stop: [198, 16], crash: [-30, -30], camp: [PADS.drop.x, PADS.drop.z] };
+  const routeLine = trail.concat([ROUTE.takeoff, ROUTE.land, ROUTE.stop]);
+  const routeDist = (x, z) => { let m = 1e9; for (let i = 0; i < routeLine.length - 1; i++) m = Math.min(m, segDist(x, z, routeLine[i], routeLine[i + 1])); return Math.sqrt(m); };
+
   const FIELDS = [];
-  for (let k = 0; FIELDS.length < 7 && k < 500; k++) {
-    const x = (rnd() * 2 - 1) * R * 0.8, z = (rnd() * 2 - 1) * R * 0.8, h = rawH(x, z);
-    if (h < 6 || h > 34 || Object.values(PADS).some(p => Math.hypot(x - p.x, z - p.z) < p.r + 50) || FIELDS.some(f => Math.hypot(x - f.x, z - f.z) < 95)) continue;
+  for (let k = 0; FIELDS.length < 5 && k < 600; k++) {
+    const x = (rnd() * 2 - 1) * R * 1.05, z = (rnd() * 2 - 1) * R * 0.8, h = rawH(x, z);
+    if (h < 6 || h > 34 || Object.values(PADS).some(p => Math.hypot(x - p.x, z - p.z) < p.r + 50) || FIELDS.some(f => Math.hypot(x - f.x, z - f.z) < 95) || routeDist(x, z) < 45) continue;
     if (Math.abs(rawH(x + 30, z) - h) > 6 || Math.abs(rawH(x, z + 30) - h) > 6) continue;
     const a = rnd() * Math.PI;
     FIELDS.push({ x, z, w: 70 + rnd() * 40, d: 45 + rnd() * 25, c: Math.cos(a), s: Math.sin(a), a });
   }
   const inField = (x, z, pad = 0) => FIELDS.some(f => { const dx = x - f.x, dz = z - f.z; return Math.abs(dx * f.c + dz * f.s) < f.w / 2 + pad && Math.abs(-dx * f.s + dz * f.c) < f.d / 2 + pad; });
   const nearPad = (x, z, pad) => { for (const k in PADS) { const p = PADS[k]; if (Math.hypot(x - p.x, z - p.z) < p.r + pad) return true; } return false; };
-
-  // Camera shots (one per section). Ground shots are low and cinematic.
   const T = PADS.town, B = PADS.base, Po = PADS.port, D = PADS.drop, F = PADS.final;
-  const shot = (px, pz, dy, tx, tz, ty) => ({ p: new THREE.Vector3(px, heightAt(px, pz) + dy, pz), t: new THREE.Vector3(tx, heightAt(tx, tz) + ty, tz) });
-  const SHOTS = [
-    { p: new THREE.Vector3(-430, 300, 430), t: new THREE.Vector3(0, 15, 0) },
-    shot(T.x - 66, T.z + 74, 16, T.x + 8, T.z - 8, 7),
-    shot(Po.x - 52, Po.z - 46, 20, Po.x + 16, Po.z + 26, 6),
-    { p: new THREE.Vector3(0, 700, 70), t: new THREE.Vector3(0, 0, 0) },
-    { p: new THREE.Vector3(250, 200, -270), t: new THREE.Vector3(F.x, F.h + 12, F.z) },
-    shot(D.x + 25, D.z + 21, 4.5, D.x, D.z, 4),
-    shot(F.x + 72, F.z + 66, 32, F.x, F.z, 2),
-  ];
-  const CLEAR = SHOTS.filter(s => s.p.y < 120).map(s => s.p);
-  const nearShot = (x, z, r) => CLEAR.some(p => Math.hypot(x - p.x, z - p.z) < r);
+  const CLEAR = [[shoreX + 8, 0], [shoreX + 24, 2], ROUTE.crash, ROUTE.takeoff, ROUTE.land, ROUTE.stop].map(([x, z]) => ({ x, z }));
+  const nearShot = (x, z, r) => CLEAR.some(p => Math.hypot(x - p.x, z - p.z) < r) || routeDist(x, z) < Math.min(r, 11) || (r >= 15 && Math.hypot(x - D.x, z - D.z) < 62);
+  const GRASS_SPOTS = [[shoreX + 34, 4], [-150, 0], [-40, 6], [96, 6], [178, 12]];
 
   /* ================= Renderer, sky, light ================= */
   let dpr = Math.min(devicePixelRatio || 1, [1, 1.25, 1.5][TIER]);
@@ -116,20 +114,20 @@ async function init() {
   const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.8, 7000);
   const U = { uTime: { value: 0 } };
 
-  const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 36), THREE.MathUtils.degToRad(222));
+  const sunDir = new THREE.Vector3().setFromSphericalCoords(1, THREE.MathUtils.degToRad(90 - 24), THREE.MathUtils.degToRad(255));
   const sky = new Sky();
   sky.scale.setScalar(4000);
   const su = sky.material.uniforms;
-  su.turbidity.value = 4.5; su.rayleigh.value = 1.25; su.mieCoefficient.value = 0.0035; su.mieDirectionalG.value = 0.82;
+  su.turbidity.value = 6.5; su.rayleigh.value = 1.8; su.mieCoefficient.value = 0.0045; su.mieDirectionalG.value = 0.84;
   su.sunPosition.value.copy(sunDir);
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
   envScene.add(sky);
   scene.environment = pmrem.fromScene(envScene).texture;
   scene.add(sky);
-  scene.fog = new THREE.FogExp2(0x9DB6CA, 0.00034);
+  scene.fog = new THREE.FogExp2(0xB4BCC2, 0.00034);
 
-  const sun = new THREE.DirectionalLight(0xFFF2DE, 3.4);
+  const sun = new THREE.DirectionalLight(0xFFD9AE, 3.7);
   if (SHADOWS) {
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -166,7 +164,7 @@ async function init() {
     const x = P.getX(i), z = P.getZ(i), h = heightAt(x, z);
     P.setY(i, h);
     if (h < 2.5) continue;
-    mask[i * 4] = 1 - ss(roadDist(x + wig(x, z), z), 3.2, 5.8);
+    mask[i * 4] = Math.max(1 - ss(roadDist(x + wig(x, z), z), 3.2, 5.8), 1 - ss(routeDist(x, z), 2.2, 4.6));
     mask[i * 4 + 3] = ss(fbm(x * 0.011 + 31, z * 0.011 - 17, 3), 0.47, 0.6);
     let pd = 0;
     for (const k in PADS) { const p = PADS[k]; pd = Math.max(pd, 1 - ss(Math.hypot(x - p.x, z - p.z), p.r * 0.7, p.r)); }
@@ -532,8 +530,8 @@ async function init() {
   })();
   const grassMat = windy(new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), 0.12, true);
   const GRASS_N = [3500, 12000, 26000][TIER], grassMeshes = [];
-  [SHOTS[1], SHOTS[2], SHOTS[5], SHOTS[6]].forEach(sh => {
-    const cx = lerp(sh.p.x, sh.t.x, 0.42), cz = lerp(sh.p.z, sh.t.z, 0.42), list = [];
+  GRASS_SPOTS.forEach(([cx, cz]) => {
+    const list = [];
     for (let k = 0; list.length < GRASS_N && k < GRASS_N * 4; k++) {
       const a = rnd() * 6.283, rr = Math.sqrt(rnd()) * 62, x = cx + Math.cos(a) * rr, z = cz + Math.sin(a) * rr, h = hGrid(x, z);
       if (h < 3.4 || slopeAt(x, z) > 0.5 || roadDist(x + wig(x, z), z) < 4.6 || nearShot(x, z, 7)) continue;
@@ -838,45 +836,7 @@ async function init() {
   }
   plane.scale.setScalar(1.25);
   scene.add(plane);
-  const camF = SHOTS[0].t.clone().sub(SHOTS[0].p).normalize(), camRt = new THREE.Vector3().crossVectors(camF, new THREE.Vector3(0, 1, 0)).normalize();
-  const mid = SHOTS[0].p.clone().addScaledVector(camF, 190).add(new THREE.Vector3(0, 6, 0));
-  const PA = mid.clone().addScaledVector(camRt, -760), PB = mid.clone().addScaledVector(camRt, 760), pdir = PB.clone().sub(PA).normalize();
-  plane.rotation.y = Math.atan2(-pdir.z, pdir.x);
-
-  const JUMP = 6, canopyR = 5;
-  const chuteGeo = new THREE.CylinderGeometry(canopyR, canopyR, 2.6, 18, 1, true, -0.95, 1.9).rotateX(-Math.PI / 2).translate(0, -canopyR, 0);
-  const canopies = new THREE.InstancedMesh(chuteGeo, Mat({ map: canopyTex, side: THREE.DoubleSide, roughness: 0.8 }), JUMP);
-  const bodies = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.32, 1.1, 4, 8), Mat({ color: 0x3E4A30 }), JUMP);
-  const lineArr = new Float32Array(JUMP * 4 * 6), lines = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: 0x222222 }));
-  lines.geometry.setAttribute('position', new THREE.BufferAttribute(lineArr, 3).setUsage(THREE.DynamicDrawUsage));
-  lines.frustumCulled = false;
-  scene.add(canopies, bodies, lines);
-
-  const crateM = Mat({ map: crateTex, roughness: 0.8 });
-  const crate = new THREE.Mesh(new THREE.BoxGeometry(2.8, 2.4, 2.8), crateM);
-  crate.position.set(D.x, hGrid(D.x, D.z) + 1.15, D.z); crate.rotation.y = 0.4; crate.castShadow = crate.receiveShadow = SHADOWS;
-  const fall = new THREE.Group();
-  fall.add(new THREE.Mesh(crate.geometry, crateM));
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(5.5, 20, 8, 0, Math.PI * 2, 0, Math.PI / 2.4), Mat({ map: canopyTex, side: THREE.DoubleSide }));
-  dome.position.y = 9; dome.scale.y = 0.7; fall.add(dome);
-  scene.add(crate, fall);
-  const blink = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), new THREE.MeshBasicMaterial({ color: 0xFF3020 }));
-  blink.position.copy(crate.position).add(new THREE.Vector3(0, 1.35, 0)); scene.add(blink);
-
-  const SM = [50, 90, 130][TIER], smPos = new Float32Array(SM * 3), smLife = new Float32Array(SM), smSeed = new Float32Array(SM);
-  for (let i = 0; i < SM; i++) { smLife[i] = i / SM; smSeed[i] = rnd(); }
-  const smGeo = new THREE.BufferGeometry();
-  smGeo.setAttribute('position', new THREE.BufferAttribute(smPos, 3).setUsage(THREE.DynamicDrawUsage));
-  smGeo.setAttribute('life', new THREE.BufferAttribute(smLife, 1).setUsage(THREE.DynamicDrawUsage));
-  smGeo.setAttribute('seed', new THREE.BufferAttribute(smSeed, 1));
-  const smMat = new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, uniforms: { map: { value: puffTex }, scale: { value: 400 } },
-    vertexShader: 'attribute float life; attribute float seed; varying float vL; varying float vS; uniform float scale; void main(){ vL = life; vS = seed; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_PointSize = (2.5 + life * 15.0 + seed * 2.0) * scale / -mv.z; gl_Position = projectionMatrix * mv; }',
-    fragmentShader: 'uniform sampler2D map; varying float vL; varying float vS; void main(){ vec4 t = texture2D(map, gl_PointCoord); vec3 c = mix(vec3(0.86, 0.2, 0.14), vec3(0.8, 0.52, 0.47), vL) * (0.82 + 0.3 * vS); gl_FragColor = vec4(c, t.a * pow(1.0 - vL, 1.3) * 0.75); }',
-  });
-  const smoke = new THREE.Points(smGeo, smMat);
-  smoke.frustumCulled = false;
-  scene.add(smoke);
+  plane.visible = false;
 
   const BIRDS = 16, wingGeo = new THREE.BufferGeometry();
   wingGeo.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0.18, 1.3, 0, 0.05, 0.2, 0, -0.32], 3));
@@ -885,180 +845,51 @@ async function init() {
   const wingR = new THREE.InstancedMesh(wingGeo, wingM, BIRDS), wingL = new THREE.InstancedMesh(wingGeo, wingM, BIRDS);
   wingR.frustumCulled = wingL.frustumCulled = false;
   scene.add(wingR, wingL);
-  const birds = Array.from({ length: BIRDS }, (_, i) => ({ c: i < 8 ? T : F, r: 30 + rnd() * 30, y: 38 + rnd() * 26, ph: rnd() * 6.28, sp: 0.18 + rnd() * 0.12 }));
-
+  const birds = Array.from({ length: BIRDS }, (_, i) => ({ c: i < 8 ? { x: shoreX + 40, z: 0, h: 4 } : { x: RIDGE.x - 30, z: RIDGE.z, h: 30 }, r: 30 + rnd() * 30, y: 30 + rnd() * 26, ph: rnd() * 6.28, sp: 0.18 + rnd() * 0.12 }));
   const glowTex = canvasTex(128, 128, g => { const gr = g.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(255,250,235,1)'); gr.addColorStop(0.2, 'rgba(255,235,200,.55)'); gr.addColorStop(1, 'rgba(255,220,180,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); });
   const ghostTex = canvasTex(64, 64, g => { g.fillStyle = 'rgba(255,255,255,.22)'; g.beginPath(); for (let k = 0; k < 6; k++) { const a = k / 6 * 6.283; g.lineTo(32 + Math.cos(a) * 28, 32 + Math.sin(a) * 28); } g.fill(); });
   const flare = new Lensflare();
-  flare.addElement(new LensflareElement(glowTex, 520, 0, new THREE.Color(1, 0.95, 0.85)));
-  [[60, 0.45], [90, 0.62], [46, 0.78], [130, 1.0]].forEach(([s, d]) => flare.addElement(new LensflareElement(ghostTex, s, d, new THREE.Color(0.7, 0.85, 1))));
+  flare.addElement(new LensflareElement(glowTex, 560, 0, new THREE.Color(1, 0.9, 0.75)));
+  [[60, 0.45], [90, 0.62], [46, 0.78], [130, 1.0]].forEach(([s2, d]) => flare.addElement(new LensflareElement(ghostTex, s2, d, new THREE.Color(0.85, 0.8, 1))));
   flare.position.copy(sunDir).multiplyScalar(3000);
   scene.add(flare);
+  await step(0.92, 'Rolling camera…');
 
-  /* ================= The zone ================= */
-  const zoneMat = (rgb, a) => new THREE.ShaderMaterial({
-    transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { t: U.uTime, op: { value: 0 } },
-    vertexShader: 'varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vW = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0); }',
-    fragmentShader: `uniform float t; uniform float op; varying vec2 vUv; varying vec3 vW; ${NOISE}
-      void main(){ float n = vnoise(vec2(vUv.x * 260.0, vW.y * 0.035 - t * 0.4)); float ln = smoothstep(0.86, 1.0, 0.5 + 0.5 * sin(vUv.x * 1400.0 + t * 0.6));
-        float a = (${a} + 0.2 * n + 0.18 * ln) * (1.0 - smoothstep(0.25, 1.0, vUv.y)) * op;
-        gl_FragColor = vec4(mix(vec3(${rgb}), vec3(0.85, 0.95, 1.0), n * 0.45), a); }`,
-  });
-  const zoneGeo = new THREE.CylinderGeometry(1, 1, 380, 180, 1, true).translate(0, 150, 0);
-  const zone = new THREE.Mesh(zoneGeo, zoneMat('0.22, 0.55, 1.0', '0.14'));
-  const safe = new THREE.Mesh(zoneGeo, zoneMat('1.0, 1.0, 1.0', '0.05'));
-  zone.position.set(F.x, 0, F.z); safe.position.copy(zone.position);
-  zone.renderOrder = safe.renderOrder = 2;
-  scene.add(zone, safe);
-  await step(0.92, 'Jumping in…');
-
-  /* ================= HUD: map labels, minimap, compass ================= */
-  const poiWrap = document.getElementById('pois'), poiEls = poiWrap ? [...poiWrap.children] : [];
-  const spots = [T, B, Po, D, F].map(p => new THREE.Vector3(p.x, p.h + 6, p.z));
-  for (let i = spots.length; i < poiEls.length; i++) {
-    const a = (i / (poiEls.length - 5)) * Math.PI * 2 + 0.6;
-    let r = 230, x = 0, z = 0;
-    for (; r > 40; r -= 12) { x = Math.cos(a) * r; z = Math.sin(a) * r; if (hGrid(x, z) > 6) break; }
-    spots.push(new THREE.Vector3(x, hGrid(x, z) + 6, z));
-  }
-  const mm = document.getElementById('minimap'), compass = document.getElementById('compass'), heading = document.getElementById('heading');
-  const MR = 330;
-  let mctx = null, mapImg = null;
-  if (mm) {
-    const n = 160, g = (mapImg = document.createElement('canvas')).getContext('2d');
-    mapImg.width = mapImg.height = n;
-    const img = g.createImageData(n, n);
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
-      const x = (i / n * 2 - 1) * MR, z = (j / n * 2 - 1) * MR, h = hGrid(x, z);
-      let c = h < -6 ? [44, 104, 140] : [70, 148, 172];
-      if (h >= 0.6) {
-        if (h < 3.4) c = [214, 199, 160];
-        else if (nearPad(x, z, -8)) c = [176, 170, 156];
-        else if (roadDist(x + wig(x, z), z) < 4.5) c = [150, 140, 120];
-        else if (inField(x, z)) c = [170, 150, 80];
-        else if (h > 62) c = [152, 148, 140];
-        else c = fbm(x * 0.011 + 31, z * 0.011 - 17, 3) > 0.5 ? [66, 94, 48] : [118, 140, 74];
-      }
-      const o = (j * n + i) * 4;
-      img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255;
-    }
-    g.putImageData(img, 0, 0);
-    g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = 1;
-    for (let q = 1; q < 8; q++) { g.beginPath(); g.moveTo(q * n / 8, 0); g.lineTo(q * n / 8, n); g.moveTo(0, q * n / 8); g.lineTo(n, q * n / 8); g.stroke(); }
-    mctx = mm.getContext('2d');
-  }
-  function drawMinimap(zr, sr, yawRad) {
-    const W = mm.width, k = W / (2 * MR), px = v => (v / MR * 0.5 + 0.5) * W;
-    mctx.clearRect(0, 0, W, W);
-    mctx.drawImage(mapImg, 0, 0, W, W);
-    mctx.lineWidth = Math.max(1.5, W / 90);
-    if (zr < 420) { mctx.strokeStyle = 'rgba(64,160,255,.95)'; mctx.beginPath(); mctx.arc(px(F.x), px(F.z), zr * k, 0, 6.2832); mctx.stroke(); mctx.strokeStyle = '#fff'; mctx.beginPath(); mctx.arc(px(F.x), px(F.z), sr * k, 0, 6.2832); mctx.stroke(); }
-    mctx.save(); mctx.translate(px(camera.position.x), px(camera.position.z)); mctx.rotate(yawRad);
-    const u = W / 24; mctx.fillStyle = '#FFC83D'; mctx.strokeStyle = '#1b1b1b'; mctx.lineWidth = Math.max(1, W / 120);
-    mctx.beginPath(); mctx.moveTo(0, -u); mctx.lineTo(u * 0.7, u * 0.8); mctx.lineTo(0, u * 0.35); mctx.lineTo(-u * 0.7, u * 0.8); mctx.closePath(); mctx.fill(); mctx.stroke();
-    mctx.restore();
-  }
+  /* ================= The film ================= */
+  const { createFilm } = await import('./film.js');
+  const film = createFilm({ scene, camera, renderer, U, hGrid, SHADOWS, TIER, Mat, canvasTex, merge, plane, props, ROUTE, reduce });
 
   /* ================= Main loop ================= */
-  const FOV = [50, 52, 55, 50, 50, 56, 52];
-  const clock = new THREE.Clock();
-  const pos = new THREE.Vector3(), tgt = new THREE.Vector3(), dir = new THREE.Vector3(), v3 = new THREE.Vector3(), lastFocus = new THREE.Vector3(1e9, 0, 0);
-  const SH = SHOTS.length;
-  let sp = Math.min(SH - 1, S.scenePos || 0), mx = 0, my = 0, tmx = 0, tmy = 0, sized = false, dirty = true, first = true;
-  let frames = 0, acc = 0, checks = 0, tick = 0, lastHalf = 0, portrait = false;
-  addEventListener('pointermove', e => { tmx = e.clientX / innerWidth - 0.5; tmy = e.clientY / innerHeight - 0.5; }, { passive: true });
-  addEventListener('resize', () => { sized = false; dirty = true; }, { passive: true });
+  const clock = new THREE.Clock(), v3 = new THREE.Vector3(), lastFocus = new THREE.Vector3(1e9, 0, 0);
+  let st = Math.max(0, Math.min(1, S.t || 0)), sized = false, first = true, frames = 0, acc = 0, checks = 0, lastHalf = 0, tick = 0;
+  addEventListener('resize', () => { sized = false; }, { passive: true });
   function layout() {
-    const w = innerWidth, h = innerHeight, aspect = w / h;
-    portrait = aspect < 0.8;
-    renderer.setSize(w, h, false);
-    camera.aspect = aspect;
-    SHOTS[3].p.y = (R * 1.1) / Math.tan((portrait ? 62 : 50) * Math.PI / 360) / Math.min(1, aspect);
-    smMat.uniforms.scale.value = h * renderer.getPixelRatio() / 2;
-    if (mm) { const r = Math.min(2, devicePixelRatio || 1); mm.width = mm.height = Math.max(1, Math.round(mm.clientWidth * r)); }
+    renderer.setSize(innerWidth, innerHeight, false);
+    camera.aspect = innerWidth / innerHeight;
+    film.setScale(innerHeight * renderer.getPixelRatio() / 2);
     sized = true;
   }
-
   renderer.setAnimationLoop(() => {
-    const dt = Math.min(clock.getDelta(), 0.05), t = clock.elapsedTime;
+    const dt = Math.min(clock.getDelta(), 0.05), tt = clock.elapsedTime;
     if (!sized) layout();
-    const target = Math.max(0, Math.min(SH - 1, S.scenePos || 0));
-    if (reduce) {
-      if (!dirty && Math.abs(target - sp) < 1e-4) return;
-      sp = target; dirty = false;
-    } else {
-      sp = SNAP ? target : sp + (target - sp) * Math.min(1, dt * 2.6);
-      mx += (tmx - mx) * Math.min(1, dt * 2); my += (tmy - my) * Math.min(1, dt * 2);
-    }
-    const tt = reduce ? 4 : t;
-    U.uTime.value = tt;
+    const target = Math.max(0, Math.min(1, S.t || 0));
+    st = SNAP || reduce ? target : st + (target - st) * Math.min(1, dt * 3.2);
+    U.uTime.value = reduce ? 4 : tt;
+    const out = film.update(st, dt, reduce ? 4 : tt);
+    if (camera.aspect < 0.8) { camera.fov = Math.min(88, camera.fov * 1.4); camera.updateProjectionMatrix(); }
+    const cp = camera.position;
+    sky.position.copy(cp);
+    wires.visible = cp.y < 180;
+    scene.fog.density = lerp(0.00034, 0.00016, ss(cp.y, 120, 320));
 
-    // Camera flight between section shots
-    const i = Math.min(SH - 2, Math.floor(sp)), k = ease(clamp01((sp - i - 0.08) / 0.84)), arc = Math.sin(k * Math.PI);
-    const A = SHOTS[i], Bs = SHOTS[i + 1];
-    pos.lerpVectors(A.p, Bs.p, k); tgt.lerpVectors(A.t, Bs.t, k);
-    pos.y += arc * Math.min(70, A.p.distanceTo(Bs.p) * 0.22);
-    const drift = 1 - clamp01(1 - Math.abs(sp - 3) * 1.6);
-    if (!reduce) { pos.x += (Math.sin(tt * 0.13) * 3 + mx * 10) * drift; pos.y += Math.sin(tt * 0.19) * 1.2 - my * 5; pos.z += (Math.cos(tt * 0.11) * 3) * drift; }
-    const floor = hGrid(pos.x, pos.z) + lerp(3.5, 24, arc);
-    if (pos.y < floor) pos.y = floor;
-    camera.position.copy(pos); camera.lookAt(tgt);
-    camera.fov = lerp(FOV[i], FOV[i + 1], k) + (portrait ? 12 : 0);
-    camera.updateProjectionMatrix();
-    sky.position.copy(pos);
-    wires.visible = pos.y < 180;
-    scene.fog.density = lerp(0.00034, 0.00016, ss(pos.y, 120, 320));
-
-    // Shadows follow the focus point; re-rendered only when it moves
-    const half = Math.min(460, Math.max(90, pos.distanceTo(tgt) * 0.95));
-    if (tgt.distanceTo(lastFocus) > 1.5 || Math.abs(half - lastHalf) > 6) {
-      lastFocus.copy(tgt); lastHalf = half;
-      sun.target.position.copy(tgt); sun.position.copy(tgt).addScaledVector(sunDir, 600);
+    // Sun shadows follow the action
+    const half = Math.min(260, Math.max(36, cp.distanceTo(out.focus) * 0.85));
+    if (out.focus.distanceTo(lastFocus) > 0.25 || Math.abs(half - lastHalf) > 3 || (tick % 3 === 0)) {
+      lastFocus.copy(out.focus); lastHalf = half;
+      sun.target.position.copy(out.focus); sun.position.copy(out.focus).addScaledVector(sunDir, 600);
       if (SHADOWS) { const sc = sun.shadow.camera; sc.left = sc.bottom = -half; sc.right = sc.top = half; sc.updateProjectionMatrix(); renderer.shadowMap.needsUpdate = true; }
     }
-
-    // Zone: appears at the map stage and closes on the final circle
-    const zr = lerp(430, 46, ease(clamp01((sp - 2.6) / 3.2))), sr = lerp(300, 28, ease(clamp01((sp - 2.2) / 3.0))), zop = ss(sp, 2.3, 2.9);
-    zone.scale.set(zr, 1, zr); safe.scale.set(sr, 1, sr);
-    zone.material.uniforms.op.value = safe.material.uniforms.op.value = zop;
-    zone.visible = safe.visible = zop > 0.01;
-
-    // Plane + jumpers
-    const u = ((tt + 9) / 28) % 1;
-    plane.position.lerpVectors(PA, PB, u);
-    props.forEach((p, j) => { p.rotation.x = tt * 40 + j; });
-    for (let j = 0; j < JUMP; j++) {
-      const age = ((tt + j * 4.1) % 24) / 24, start = clamp01(0.3 + j * 0.07);
-      dummy.position.lerpVectors(PA, PB, start).lerp(v3.set(0, 0, 0), age * 0.35);
-      dummy.position.y = mid.y - 18 - age * 150;
-      dummy.rotation.set(Math.sin(tt + j) * 0.08, plane.rotation.y + Math.PI / 2, Math.cos(tt * 0.8 + j) * 0.1);
-      dummy.scale.setScalar(1); dummy.updateMatrix(); canopies.setMatrixAt(j, dummy.matrix);
-      const cx = dummy.position.x, cy = dummy.position.y, cz = dummy.position.z;
-      dummy.position.y -= 7; dummy.updateMatrix(); bodies.setMatrixAt(j, dummy.matrix);
-      const ry = dummy.rotation.y, ex = Math.cos(ry) * 3.9, ez = -Math.sin(ry) * 3.9, fx = Math.sin(ry) * 1.1, fz = Math.cos(ry) * 1.1;
-      [[1, 1], [-1, 1], [1, -1], [-1, -1]].forEach(([sd, fr], q) => {
-        lineArr.set([cx + sd * ex + fr * fx, cy - 2.1, cz + sd * ez + fr * fz, cx, cy - 6.4, cz], (j * 4 + q) * 6);
-      });
-    }
-    canopies.instanceMatrix.needsUpdate = bodies.instanceMatrix.needsUpdate = true;
-    lines.geometry.attributes.position.needsUpdate = true;
-    const fa = (tt / 22) % 1, gy = hGrid(D.x + 26, D.z - 18);
-    fall.position.set(D.x + 26 - fa * 6, gy + 170 - fa * 160, D.z - 18);
-    fall.rotation.set(Math.sin(tt) * 0.06, tt * 0.25, Math.cos(tt * 0.7) * 0.05);
-    blink.visible = Math.floor(tt * 2) % 2 === 0;
-    beacon.visible = Math.floor(tt * 1.3) % 2 === 0;
-
-    // Red smoke
-    for (let s = 0; s < SM; s++) {
-      let L = smLife[s] + (reduce ? 0 : dt / 6);
-      if (L > 1) L -= 1;
-      smLife[s] = L;
-      const q = smSeed[s] * 6.283, sw = Math.sin(tt * 0.7 + q) * L * 3;
-      smPos[s * 3] = crate.position.x + Math.cos(q) * (0.8 + L * 5) + L * L * 30 + sw;
-      smPos[s * 3 + 1] = crate.position.y + 1 + L * 42;
-      smPos[s * 3 + 2] = crate.position.z + Math.sin(q) * (0.8 + L * 5) - L * 8;
-    }
-    smGeo.attributes.position.needsUpdate = true; smGeo.attributes.life.needsUpdate = true;
+    tick++;
 
     // Birds, clouds, water
     birds.forEach((b, j) => {
@@ -1069,26 +900,9 @@ async function init() {
       dummy.rotation.set(0, ry, -flap); dummy.scale.set(-1.1, 1.1, 1.1); dummy.updateMatrix(); wingL.setMatrixAt(j, dummy.matrix);
     });
     wingR.instanceMatrix.needsUpdate = wingL.instanceMatrix.needsUpdate = true;
-    const cop = 1 - ss(pos.y, 560, 760);
-    clouds.forEach((c, j) => { const near = ss(c.position.distanceTo(pos), 140, 420); c.material.opacity = 0.95 * cop * near; c.visible = cop * near > 0.01; if (!reduce) { c.position.x += dt * (1.5 + (j % 4)); if (c.position.x > 1300) c.position.x = -1300; } });
+    const cop = 1 - ss(cp.y, 560, 760);
+    clouds.forEach((c, j) => { const near = ss(c.position.distanceTo(cp), 140, 420); c.material.opacity = 0.95 * cop * near; c.visible = cop * near > 0.01; if (!reduce) { c.position.x += dt * (1.5 + (j % 4)); if (c.position.x > 1300) c.position.x = -1300; } });
     if (!reduce) { wn.offset.x += dt * 0.012; wn.offset.y += dt * 0.004; wn2.offset.x -= dt * 0.006; wn2.offset.y += dt * 0.009; }
-
-    // HUD
-    const mapVis = clamp01(1 - Math.abs(sp - 3) * 2.2);
-    if (poiWrap) {
-      poiWrap.style.opacity = mapVis.toFixed(3);
-      poiWrap.style.visibility = mapVis > 0.02 ? 'visible' : 'hidden';
-      if (mapVis > 0.02) poiEls.forEach((el, j) => {
-        v3.copy(spots[j]).project(camera);
-        el.style.transform = `translate(${((v3.x * 0.5 + 0.5) * innerWidth).toFixed(1)}px,${((-v3.y * 0.5 + 0.5) * innerHeight).toFixed(1)}px)`;
-      });
-    }
-    camera.getWorldDirection(dir);
-    const yawRad = Math.atan2(dir.x, -dir.z);
-    let yaw = yawRad * 180 / Math.PI; if (yaw < 0) yaw += 360;
-    if (compass) compass.style.setProperty('--yaw', yaw.toFixed(1));
-    if (heading && (tick & 3) === 0) heading.textContent = String(Math.round(yaw) % 360).padStart(3, '0');
-    if (mctx && (tick++ & 1) === 0) drawMinimap(zr, sr, yawRad);
 
     renderer.render(scene, camera);
     if (first) { first = false; canvas.classList.add('ready'); document.documentElement.classList.add('webgl-on'); finish(); }

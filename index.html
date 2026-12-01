@@ -2,184 +2,160 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MOHIT // Drop Zone — Game Dev · Full-Stack · AI</title>
-<meta name="description" content="Mohit — Game Developer, Full-Stack Engineer and AI Builder. Unity, Unreal, React, Next.js, Three.js and AI. Drop in.">
-<meta name="theme-color" content="#9CC9EA">
-<meta property="og:title" content="MOHIT // Drop Zone">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>MOHIT — The Film · Game Dev · Full-Stack · AI</title>
+<meta name="description" content="Mohit — Game Developer, Full-Stack Engineer and AI Builder. A scroll-driven battle film: the crossing, the crash, the ride, the jump, and ten skills on target.">
+<meta name="theme-color" content="#0E1114">
+<meta property="og:title" content="MOHIT — The Film">
 <meta property="og:description" content="Game Developer · Full-Stack Engineer · AI Builder">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath d='M32 4 58 18v28L32 60 6 46V18z' fill='%23FFC83D' stroke='%2314181C' stroke-width='5'/%3E%3Ctext x='32' y='43' font-family='Arial Black,Arial' font-weight='900' font-size='26' text-anchor='middle' fill='%2314181C'%3EM%3C/text%3E%3C/svg%3E">
 <script>document.documentElement.classList.add('js')</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/objects/Sky.js" crossorigin>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/objects/Lensflare.js" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Teko:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="modulepreload" href="js/film.js">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Teko:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-<a class="skip" href="#s6">Skip to contact</a>
+<a class="skip" href="#story">Skip to the story text</a>
 <canvas id="arena" aria-hidden="true"></canvas>
+<div class="grade" aria-hidden="true"></div>
+
 <div class="loader" id="loader" aria-hidden="true">
   <div class="ld">
-    <p class="ld-k">Matchmaking</p>
-    <p class="ld-p"><b id="ld-n">0</b><span>/100 players</span></p>
+    <p class="ld-k">A Mohit Production</p>
+    <p class="ld-p"><b id="ld-n">0</b><span>%</span></p>
     <div class="ld-bar"><i id="ld-bar"></i></div>
-    <p class="ld-msg" id="ld-msg">Connecting…</p>
+    <p class="ld-msg" id="ld-msg">Loading the film…</p>
   </div>
 </div>
-<div class="vignette" aria-hidden="true"></div>
 
-<!-- ============ HUD ============ -->
+<!-- Letterbox + HUD -->
+<div class="lb lb-t" aria-hidden="true"></div><div class="lb lb-b" aria-hidden="true"></div>
 <header class="hud">
-  <a class="player" href="#s0" aria-label="Mohit — back to the drop">
-    <span class="sq">1</span><span class="pname">MOHIT</span><span class="hp" aria-hidden="true"><i></i></span>
-  </a>
-  <div class="compass" id="compass" aria-hidden="true">
-    <div class="strip" id="strip"></div>
-    <b class="needle"></b>
-    <span class="deg" id="heading">000</span>
-  </div>
-  <div class="hud-r">
-    <div class="alive" aria-hidden="true"><span>Alive</span><b id="alive">100</b></div>
-    <a class="squad" href="#s6">Squad up</a>
-  </div>
+  <a class="brand" href="#top" aria-label="Back to the start"><b>MOHIT</b><span id="chap">The Film</span></a>
+  <a class="hire" href="#contact">Hire me</a>
 </header>
-<div class="mini" aria-hidden="true">
-  <canvas id="minimap"></canvas>
-  <span class="phase" id="phase">Phase 1/7</span>
-  <ul class="feed" id="feed"></ul>
+<div class="prog" aria-hidden="true"><i id="prog"></i></div>
+<p class="hint" id="hint" aria-hidden="true"><i></i>Scroll to play</p>
+
+<!-- ============ Film overlays (shown by scroll position) ============ -->
+<div class="ov title" data-scene="open" data-from="0.08" data-to="0.72">
+  <p class="eyebrow">A Mohit Production</p>
+  <h1>MOHIT</h1>
+  <p class="tag">Game Developer <i>·</i> Full-Stack Engineer <i>·</i> AI Builder</p>
 </div>
-<div class="slots" aria-hidden="true">
-  <div class="slot" data-s="0"><b>1</b><span>Unity 6</span><em>C#</em></div>
-  <div class="slot" data-s="1"><b>2</b><span>React</span><em>TS</em></div>
-  <div class="slot" data-s="2"><b>3</b><span>PyTorch</span><em>PY</em></div>
+<p class="ov caption" data-scene="open" data-from="0.76" data-to="1">Every legend has a beginning. <b>Rewind.</b></p>
+
+<div class="ov chapter" data-scene="cross" data-from="0.04" data-to="0.3"><span>Chapter 01</span>The Crossing</div>
+<div class="ov brief" data-scene="cross" data-from="0.34" data-to="0.97">
+  <p class="k">Mission briefing</p>
+  <dl>
+    <div><dt>Operative</dt><dd>Mohit</dd></div>
+    <div><dt>Class</dt><dd>Creative Technologist</dd></div>
+    <div><dt>Specialty</dt><dd>Game Dev × Full-Stack × AI</dd></div>
+    <div><dt>Record</dt><dd><b>30+</b> projects · <b>10+</b> games · <b>8+</b> hackathons · <b>5+</b> AI models</dd></div>
+    <div><dt>Status</dt><dd class="ok">Open to new missions</dd></div>
+  </dl>
 </div>
 
-<!-- ============ Map labels: projects as drop locations ============ -->
-<nav class="pois" id="pois" aria-label="Projects on the map">
-  <a href="https://github.com/MohitOrange/gta-neon-coast" target="_blank" rel="noopener"><i></i><span>GTA Neon Coast</span></a>
-  <a href="https://github.com/MohitOrange/neon-brawl" target="_blank" rel="noopener"><i></i><span>Neon Brawl</span></a>
-  <a href="https://github.com/MohitOrange/2dshooting" target="_blank" rel="noopener"><i></i><span>2D Shooting</span></a>
-  <a href="https://github.com/MohitOrange/unity-game-development-ai-skill" target="_blank" rel="noopener"><i></i><span>Unity AI Skill</span></a>
-  <a href="https://github.com/MohitOrange/finger-ninja" target="_blank" rel="noopener"><i></i><span>Finger Ninja</span></a>
-  <a href="https://github.com/MohitOrange/hand-verse" target="_blank" rel="noopener"><i></i><span>Hand-Verse</span></a>
-  <a href="https://github.com/MohitOrange/ASCII-Vision-" target="_blank" rel="noopener"><i></i><span>ASCII Vision</span></a>
-  <a href="https://github.com/MohitOrange/gta-clone-unity" target="_blank" rel="noopener"><i></i><span>Open World</span></a>
-  <a href="https://github.com/MohitOrange/magic-mushrooms" target="_blank" rel="noopener"><i></i><span>Magic Mushrooms</span></a>
-  <a href="https://github.com/MohitOrange/Tamil-New-Year-Game" target="_blank" rel="noopener"><i></i><span>Tamil New Year</span></a>
-  <span class="old"><i></i><span>Void Protocol</span></span>
-  <span class="old"><i></i><span>Echo Realms</span></span>
-</nav>
+<div class="ov chapter" data-scene="land" data-from="0.05" data-to="0.42"><span>Chapter 02</span>Landfall</div>
+<p class="ov caption" data-scene="land" data-from="0.46" data-to="1">New ground. No map. <b>No backup.</b></p>
+<p class="ov caption" data-scene="plane" data-from="0.04" data-to="0.5">Then the sky <b>fell.</b></p>
+<p class="ov impact" data-scene="plane" data-from="0.72" data-to="0.9">Impact</p>
 
-<main>
-  <!-- 0 · DROP -->
-  <section class="scene hero" id="s0">
-    <div class="block">
-      <p class="kick">Season 2026 · Solo · Drop zone</p>
-      <h1 class="title">MOHIT</h1>
-      <p class="sub">Game Developer <i>/</i> Full-Stack Engineer <i>/</i> AI Builder</p>
-      <div class="cta">
-        <a class="btn" href="#s1">Jump ▸</a>
-        <a class="btn ghost" href="#s6">Squad up</a>
-      </div>
-    </div>
-    <p class="hint" aria-hidden="true"><i></i>Scroll to drop</p>
-  </section>
+<div class="ov chapter" data-scene="bike" data-from="0.06" data-to="0.62"><span>Chapter 03</span>The Ride</div>
+<p class="ov caption" data-scene="bike" data-from="0.66" data-to="1">Every mission needs <b>the right machine.</b></p>
+<div class="ov missions" data-scene="ride" data-from="0.02" data-to="1">
+  <p class="k">Missions completed</p>
+  <ol id="projects">
+    <li><a href="https://github.com/MohitOrange/gta-neon-coast" target="_blank" rel="noopener">GTA Neon Coast</a></li>
+    <li><a href="https://github.com/MohitOrange/neon-brawl" target="_blank" rel="noopener">Neon Brawl</a></li>
+    <li><a href="https://github.com/MohitOrange/finger-ninja" target="_blank" rel="noopener">Finger Ninja</a></li>
+    <li><a href="https://github.com/MohitOrange/unity-game-development-ai-skill" target="_blank" rel="noopener">Unity AI Skill</a></li>
+    <li><a href="https://github.com/MohitOrange/hand-verse" target="_blank" rel="noopener">Hand-Verse</a></li>
+    <li><a href="https://github.com/MohitOrange/ASCII-Vision-" target="_blank" rel="noopener">ASCII Vision</a></li>
+    <li><a href="https://github.com/MohitOrange/2dshooting" target="_blank" rel="noopener">2D Shooting</a></li>
+  </ol>
+  <a class="more" href="https://github.com/MohitOrange?tab=repositories" target="_blank" rel="noopener">All repos ↗</a>
+</div>
+<p class="ov toast" id="toast" aria-live="polite"></p>
 
-  <!-- 1 · LANDED -->
-  <section class="scene" id="s1">
-    <div class="block">
-      <p class="kick">01 · Landed</p>
-      <h2 class="title">THE PLAYER</h2>
-      <p class="sub">I build games, web apps and AI tools. Unity &amp; Unreal on the battlefield, React &amp; Next.js on the web, AI in every loadout.</p>
-      <ul class="tags"><li>Class · Creative Technologist</li><li>Main · Game Dev</li><li>Status · Open to work</li></ul>
-    </div>
-  </section>
+<div class="ov about" data-scene="jump" data-from="0.22" data-to="0.9">
+  <p class="k">Airborne · About me</p>
+  <h2>I'm Mohit.</h2>
+  <p>I build worlds people want to play. Unity &amp; Unreal on the battlefield, React &amp; Next.js on the web, and AI in every loadout. Off-screen I'm into cinema, supercars and motorbikes, and every one of them ends up in my work.</p>
+</div>
 
-  <!-- 2 · LOOT -->
-  <section class="scene" id="s2">
-    <div class="block">
-      <p class="kick">02 · Loot</p>
-      <h2 class="title">LOADOUT</h2>
-      <ul class="loot">
-        <li class="l3"><b>Unity 6</b><span>C# · URP · Multiplayer</span><em>Lv.3</em></li>
-        <li class="l3"><b>Unreal 5</b><span>C++ · Blueprints</span><em>Lv.3</em></li>
-        <li class="l3"><b>React · Next.js</b><span>TypeScript</span><em>Lv.3</em></li>
-        <li class="l3"><b>AI Agents</b><span>LLMs · Claude Code</span><em>Lv.3</em></li>
-        <li class="l2"><b>Three.js · WebGL</b><span>3D web</span><em>Lv.2</em></li>
-        <li class="l2"><b>Node · Laravel</b><span>PostgreSQL · Redis</span><em>Lv.2</em></li>
-        <li class="l2"><b>Computer Vision</b><span>OpenCV · YOLO</span><em>Lv.2</em></li>
-        <li class="l2"><b>Python · PyTorch</b><span>ML · RL agents</span><em>Lv.2</em></li>
-        <li class="l1"><b>Blender · Figma</b><span>Art · UI</span><em>Lv.1</em></li>
-        <li class="l1"><b>AWS</b><span>Certified</span><em>Lv.1</em></li>
-      </ul>
-    </div>
-  </section>
+<div class="ov career" data-scene="touch" data-from="0.18" data-to="1">
+  <p class="k">Where I landed</p>
+  <ol>
+    <li><i>01</i>Full-Stack Developer <span>Laravel + React, 3 client projects</span></li>
+    <li><i>02</i>First Game Released <span>Unity Store, 500+ downloads</span></li>
+    <li><i>03</i>AWS Certified Developer <span>Cloud &amp; serverless</span></li>
+    <li><i>04</i>BCA <span>AI &amp; Game Systems</span></li>
+    <li><i>05</i>Game Jam Winner <span>Top 5% globally</span></li>
+    <li><i>06</i>1st Place, Blockchain Hackathon <span>200+ teams</span></li>
+    <li><i>07</i>Best Paper, AI Research <span>National ML conference</span></li>
+    <li class="now"><i>08</i>2026: 10+ Games Built <span>Shooters · brawlers · open worlds</span></li>
+  </ol>
+</div>
 
-  <!-- 3 · MAP (projects float over the island) -->
-  <section class="scene map" id="s3">
-    <div class="block">
-      <p class="kick">03 · Map</p>
-      <h2 class="title">MISSIONS</h2>
-      <p class="sub">Every location is a project. Tap one to drop in.</p>
-      <a class="btn ghost" href="https://github.com/MohitOrange?tab=repositories" target="_blank" rel="noopener">All repos ↗</a>
-    </div>
-  </section>
+<div class="ov chapter" data-scene="gear" data-from="0.04" data-to="0.55"><span>Chapter 04</span>Lock &amp; Load</div>
+<p class="ov caption" data-scene="gear" data-from="0.58" data-to="1">Ten targets. <b>Ten skills.</b> Time to show what I've learned.</p>
 
-  <!-- 4 · ZONE -->
-  <section class="scene" id="s4">
-    <div class="block">
-      <p class="kick">04 · Zone</p>
-      <h2 class="title">JOURNEY</h2>
-      <ol class="phases">
-        <li><i>P1</i>Full-Stack Developer</li>
-        <li><i>P2</i>First Game Released</li>
-        <li><i>P3</i>AWS Certified Developer</li>
-        <li><i>P4</i>BCA · AI &amp; Game Systems</li>
-        <li><i>P5</i>Game Jam · Top 5% Global</li>
-        <li><i>P6</i>1st Place · Blockchain Hackathon</li>
-        <li><i>P7</i>Best Paper · AI Research</li>
-        <li class="now"><i>P8</i>2026 · 10+ Games Built</li>
-      </ol>
-    </div>
-  </section>
+<!-- Skill targets (positioned over enemies by the film) -->
+<div id="etags" aria-hidden="true">
+  <span>Unity 6 <em>Lv.3</em></span><span>Unreal 5 <em>Lv.3</em></span><span>React · Next.js <em>Lv.3</em></span><span>AI Agents <em>Lv.3</em></span><span>Three.js · WebGL <em>Lv.2</em></span>
+  <span>Node · Laravel <em>Lv.2</em></span><span>Computer Vision <em>Lv.2</em></span><span>Python · PyTorch <em>Lv.2</em></span><span>Blender · Figma <em>Lv.1</em></span><span>AWS <em>Lv.1</em></span>
+</div>
+<div class="ov scope" data-scene="scope" data-from="0.0" data-to="1" aria-hidden="true">
+  <div class="reticle"><i class="h"></i><i class="v"></i><b></b></div>
+  <p class="range" id="range">RNG 32m</p>
+</div>
+<div class="ov skills" data-scene="scope" data-from="0.0" data-to="1">
+  <p class="k">Skills <b id="skn">0</b>/10</p>
+  <ul id="skills"></ul>
+</div>
+<div class="flash" id="flash" aria-hidden="true"></div>
+<div class="hitm" id="hitm" aria-hidden="true"></div>
 
-  <!-- 5 · AIRDROP -->
-  <section class="scene" id="s5">
-    <div class="block">
-      <p class="kick">05 · Airdrop</p>
-      <h2 class="title">AI DROP</h2>
-      <ul class="stats">
-        <li><b>87%</b><span>BERT personality classifier</span></li>
-        <li><b>18ms</b><span>YOLOv8 game vision</span></li>
-        <li><b>2.4×</b><span>RL agents vs heuristics</span></li>
-        <li><b>LLM</b><span>Agents &amp; AI skills</span></li>
-      </ul>
-    </div>
-  </section>
+<p class="ov caption" data-scene="final" data-from="0.03" data-to="0.17">One last <b>target.</b></p>
+<p class="ov impact" data-scene="final" data-from="0.2" data-to="0.34">Boom</p>
+<div class="ov finale" data-scene="final" data-from="0.66" data-to="1" id="contact">
+  <p class="eyebrow">We own the world.</p>
+  <h2>MOHIT</h2>
+  <p class="tag">Game Developer <i>·</i> Full-Stack Engineer <i>·</i> AI Builder</p>
+  <div class="links">
+    <a href="mailto:mohitgamedeveloper@gmail.com">Email</a>
+    <a href="https://www.linkedin.com/in/mohit-m-574b2a245" target="_blank" rel="noopener">LinkedIn</a>
+    <a href="https://github.com/MohitOrange" target="_blank" rel="noopener">GitHub</a>
+    <a href="https://www.instagram.com/mohitgamedev" target="_blank" rel="noopener">Instagram</a>
+  </div>
+  <p class="credits">A film by Mohit · Built with Three.js · Textures by Poly Haven (CC0) · © <span id="year">2026</span></p>
+</div>
 
-  <!-- 6 · FINAL CIRCLE -->
-  <section class="scene final" id="s6">
-    <div class="block">
-      <p class="kick">06 · Final circle</p>
-      <h2 class="title"><span>#1</span> LAST ONE STANDING</h2>
-      <p class="sub">Need a game, a web app or an AI tool built? Let's squad up.</p>
-      <div class="links">
-        <a href="mailto:mohitgamedeveloper@gmail.com"><span>✉</span>Email</a>
-        <a href="https://www.linkedin.com/in/mohit-m-574b2a245" target="_blank" rel="noopener"><span>in</span>LinkedIn</a>
-        <a href="https://github.com/MohitOrange" target="_blank" rel="noopener"><span>⌥</span>GitHub</a>
-        <a href="https://www.instagram.com/mohitgamedev" target="_blank" rel="noopener"><span>◎</span>Instagram</a>
-      </div>
-      <p class="credit">© <span id="year">2026</span> Mohit · GG · Thanks for playing</p>
-    </div>
-  </section>
+<!-- Scroll track for the film, plus the full story as text for search engines and screen readers -->
+<main id="top">
+  <div id="film"></div>
+  <article id="story" class="sr">
+    <h2>About Mohit</h2>
+    <p>Game Developer, Full-Stack Engineer and AI Builder. Unity, Unreal, React, Next.js, Node, Laravel, Three.js, Python, PyTorch, computer vision and LLM agents.</p>
+    <h2>Skills</h2>
+    <p>Unity 6, Unreal 5, React and Next.js, AI agents, Three.js and WebGL, Node and Laravel, computer vision, Python and PyTorch, Blender and Figma, AWS.</p>
+    <h2>Journey</h2>
+    <p>Full-stack developer; first game released; AWS certified developer; BCA in AI and game systems; game jam winner; 1st place in a blockchain hackathon; best paper in AI research; 10+ games built in 2026.</p>
+    <h2>Contact</h2>
+    <p>mohitgamedeveloper@gmail.com · github.com/MohitOrange · linkedin.com/in/mohit-m-574b2a245 · instagram.com/mohitgamedev</p>
+  </article>
 </main>
 
-<script src="js/main.js" defer></script>
+<script src="js/main.js"></script>
 <script type="module" src="js/arena.js"></script>
 </body>
 </html>
