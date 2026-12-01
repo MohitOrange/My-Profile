@@ -108,6 +108,7 @@ export function createFilm(ctx) {
     ride: { spine: [0.5, 0, 0], neck: [-0.42, 0, 0], shL: [-1.0, 0, 0.3], elL: [-0.62, 0, 0], shR: [-1.0, 0, -0.3], elR: [-0.62, 0, 0], hipL: [-1.2, 0, 0.16], hipR: [-1.2, 0, -0.16], knL: [1.55, 0, 0], knR: [1.55, 0, 0] },
     stunt: { spine: [0.75, 0, 0], neck: [-0.6, 0, 0], shL: [-1.45, 0, 0.2], elL: [-0.25, 0, 0], shR: [-1.45, 0, -0.2], elR: [-0.25, 0, 0], hipL: [0.95, 0, 0.12], hipR: [0.95, 0, -0.12], knL: [0.3, 0, 0], knR: [0.3, 0, 0] },
     aim: { spine: [0.08, -0.28, 0], neck: [0.1, 0.26, 0], shL: [-1.3, 0.2, -0.38], elL: [-0.45, 0, 0], shR: [-0.7, 0, 0.3], elR: [-1.45, 0, 0], hipL: [-0.12, 0, 0.16], hipR: [0.12, 0, -0.14], knL: [0.18, 0, 0], knR: [0.18, 0, 0] },
+    own: { spine: [-0.2, 0, 0], neck: [-0.42, 0, 0], shL: [-0.35, 0, 1.3], elL: [-0.2, 0, 0], shR: [-0.35, 0, -1.3], elR: [-0.2, 0, 0], hipL: [0, 0, 0.2], hipR: [0, 0, -0.2], knL: [0.08, 0, 0], knR: [0.08, 0, 0] },
     fall: { spine: [-0.6, 0, 0], neck: [-0.4, 0, 0], shL: [-2.4, 0, 0.6], elL: [-0.2, 0, 0], shR: [-2.4, 0, -0.6], elR: [-0.2, 0, 0], hipL: [-0.5, 0, 0.2], hipR: [-0.2, 0, -0.2], knL: [0.6, 0, 0], knR: [0.3, 0, 0] },
   };
   const JN = ['spine', 'neck', 'shL', 'elL', 'shR', 'elR', 'hipL', 'hipR', 'knL', 'knR'];
@@ -613,7 +614,7 @@ export function createFilm(ctx) {
       } else {
         const k = seg(u, 0.38, 0.85), p = walkFrom.clone().lerp(walkTo, ease(k) * 0.98 + 0.02 * k); p.y = gy(p.x, p.z);
         heroAt(p, yawTo(walkFrom, walkTo)); setWorn(hero, true);
-        if (u < 0.85) { pose(hero, 'stand'); walk(hero, k * 16, 0.9); holdGun('low'); } else { pose(hero, 'stand', 'hero', ease(seg(u, 0.85, 0.95))); holdGun('low'); }
+        if (u < 0.85) { pose(hero, 'stand'); walk(hero, k * 16, 0.9); holdGun('low'); } else { pose(hero, 'stand', 'own', ease(seg(u, 0.85, 0.95))); holdGun('low'); gun.visible = u < 0.88; }
         const push = ease(seg(u, 0.85, 1));
         const c = p.clone().addScaledVector(back, 7.5 - push * 2.5).addScaledVector(side, -1.6).add(V(0, 0.85 + push * 0.3, 0));
         setCam(c, p.clone().add(V(0, 1.45, 0)), 44 - push * 8, 0.28);
